@@ -6,7 +6,8 @@ from src.paper2.prototype.export import frozen_closure,audit_payload,lint_workfl
 from .qualification_regression import PIN
 
 TESTS=('test_phase1_handchecks','test_phase2_state','test_phase3_corrections','test_phase3_policies',
-       'test_phase5a_deviation9_a','test_phase5a_deviation9_b','_explicit_e50_reference')
+       'test_phase5a_deviation9_a','test_phase5a_deviation9_b','_explicit_e50_reference',
+       'test_phase5a_model_qualification')
 WORKFLOW='paper2-model-qualification.yml'
 
 def git(*args):

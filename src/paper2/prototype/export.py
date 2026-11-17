@@ -21,6 +21,10 @@ ALLOWLIST={
     "C:/Program Files/Git/cmd/git.exe":"standard Windows install fallback",
 }
 EXCLUDED=["research/**", "research/paper2/STANDING_RULES.md", "research/paper2/phase5/RUNTIME_PLAN.md"]
+# Source-history/qualification-export checks are not prototype runner checks.
+SOURCE_ONLY_TESTS={
+    "test_phase5a_model_qualification.py": "Requires pinned source history, qualification-only fixtures and workflow; retained in source and qualification exports.",
+}
 ACTIONLINT_PY_VERSION="1.7.12.25"
 
 
@@ -104,9 +108,11 @@ def export(destination,allow_dirty=False):
     initial=set((ROOT/"src/paper2").rglob("*.py"))
     initial.update((ROOT/"src/paper2/prototype").glob("*.json"))
     initial.update((ROOT/"src/paper2/prototype").glob("*.yml"))
-    initial.update((ROOT/"tests/paper2").glob("test_phase5a*.py"))
+    initial.update(p for p in (ROOT/"tests/paper2").glob("test_phase5a*.py") if p.name not in SOURCE_ONLY_TESTS)
     initial.update(ROOT/p for p in ("tests/paper2/__init__.py","tests/paper2/_support.py","tests/paper2/_provenance.py"))
     selected=frozen_closure(initial)
+    forbidden={ROOT/"tests/paper2"/name for name in SOURCE_ONLY_TESTS}
+    if selected & forbidden:raise ValueError("runner tests import a source-only test module")
     baseline_file=baseline_source()
     baseline={line.split(None,1)[1].strip().replace("\\","/"):line.split(None,1)[0]
               for line in baseline_file.read_text().splitlines()}
@@ -144,7 +150,8 @@ def export(destination,allow_dirty=False):
     audit=audit_payload(destination,records)
     manifest=dict(schema="paper2-export-v1",source_commit=git["commit"],source_dirty=git["dirty"],
         baseline_sha256=sha256_file(baseline_file),baseline_path="PROTECTED_SHA256.txt",
-        excluded=EXCLUDED,export_audit=audit,actionlint=lint,actionlint_workflows=workflow_lints,files=sorted(records,key=lambda r:r["path"]),
+        excluded=EXCLUDED+["tests/paper2/"+name for name in SOURCE_ONLY_TESTS],
+        source_only_tests=SOURCE_ONLY_TESTS,export_audit=audit,actionlint=lint,actionlint_workflows=workflow_lints,files=sorted(records,key=lambda r:r["path"]),
         self_descriptors=["BUNDLE_MANIFEST.json","BUNDLE_MANIFEST.sha256"],
         excluded_mutable_directories=[".git","artifacts","__pycache__"],
         no_results_or_calibration_data=True,preparation_only=True,validation_blocked=True,

@@ -152,6 +152,12 @@ class Protocol(unittest.TestCase):
             self.assertTrue(all(not r["path"].startswith("results/") for r in manifest["files"]))
             self.assertFalse((destination/"research").exists())
             self.assertIn("research/**",manifest["excluded"])
+            source_only="tests/paper2/test_phase5a_model_qualification.py"
+            self.assertEqual(set(manifest['source_only_tests']),{'test_phase5a_model_qualification.py'})
+            self.assertIn(source_only,manifest['excluded'])
+            self.assertFalse((destination/source_only).exists())
+            from src.paper2.verify.qualification_export import TESTS
+            self.assertIn('test_phase5a_model_qualification',TESTS)
             for name in ("README.md","LICENSE"):
                 row=next(r for r in manifest["files"] if r["path"]==name)
                 self.assertEqual(row["origin"],"generated")

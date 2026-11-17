@@ -78,11 +78,53 @@ class RehearsalV2(unittest.TestCase):
             destination=Path(destination);destination.mkdir(parents=True)
             replay.save(destination/'result.json',auth);replay.seal(destination,'RESULT_MANIFEST.json');return auth
         needs=dict(g3=dict(result='failure'),**{'prepare-replay':dict(result='skipped'),'replay':dict(result='skipped'),'q7':dict(result='skipped')})
-        with tempfile.TemporaryDirectory() as td,patch.dict(os.environ,env),patch.object(a,'sealed_download',side_effect=download),patch.object(a.remote,'artifacts',return_value=[]),patch.object(a.remote,'api',return_value=dict(jobs=[])):
+        with tempfile.TemporaryDirectory() as td,patch.dict(os.environ,env),patch.object(a,'sealed_download',side_effect=download),patch.object(a.remote,'artifacts',return_value=[dict(name='paper2-v2-attempt-authorization-200')]),patch.object(a.remote,'api',return_value=dict(jobs=[])):
             result=a.outcome(Path(td)/'outcome',1,'',needs)
             self.assertEqual(result['status'],'failure');self.assertTrue(result['retryable']);self.assertEqual(result['attempt'],1)
             replay.verify_files(Path(td)/'outcome','RESULT_MANIFEST.json')
             self.assertFalse((Path(td)/'outcome/UNVERIFIED').exists())
+
+    def test_self_test_failure_before_ledger_seals_unconsumed_attempt(self):
+        from src.paper2.prototype import rehearsal_v2_attempts as a
+        env=dict(GITHUB_RUN_ID='200',GITHUB_SHA='a'*40,GITHUB_REPOSITORY='owner/repo')
+        needs=dict(g3='failure',**{'prepare-replay':'skipped','replay':'skipped','q7':'skipped'})
+        jobs=dict(jobs=[dict(name='g3',conclusion='failure',steps=[
+            dict(name=a.SELF_TEST_STEP,number=6,conclusion='failure'),
+            dict(name=a.AUTH_STEP,number=7,conclusion='skipped'),
+            dict(name=a.LEDGER_STEP,number=11,conclusion='skipped')])])
+        with tempfile.TemporaryDirectory() as td,patch.dict(os.environ,env),patch.object(a.remote,'artifacts',return_value=[]),patch.object(a.remote,'api',return_value=jobs),patch.object(a,'sealed_download',side_effect=AssertionError('no authorization before self-tests pass')):
+            value=a.outcome(Path(td)/'outcome',1,'',needs)
+            replay.verify_files(Path(td)/'outcome','RESULT_MANIFEST.json')
+            self.assertEqual(value['status'],'pre-ledger failure')
+            self.assertFalse(value['experimental_attempt_consumed']);self.assertFalse(value['retryable'])
+            with self.assertRaisesRegex(ValueError,'sealed failure/INVALID'):a.validate(2,'200',value)
+            jobs['jobs'][0]['steps'][-1]['conclusion']='success'
+            with self.assertRaisesRegex(ValueError,'cannot prove'):a.outcome(Path(td)/'wrong',1,'',needs)
+
+    def test_verified_pre_ledger_failure_does_not_consume_same_bundle_attempt1(self):
+        from src.paper2.prototype import rehearsal_v2_attempts as a
+        current=dict(id=200,workflow_id=7,display_title=a.PREFIX+'1 previous-',run_attempt=1)
+        jobs=dict(jobs=[dict(name='g3',conclusion='failure',steps=[
+            dict(name=a.SELF_TEST_STEP,number=6,conclusion='failure'),
+            dict(name=a.AUTH_STEP,number=7,conclusion='skipped'),
+            dict(name=a.LEDGER_STEP,number=11,conclusion='skipped')])])
+        needs=dict(g3='failure',**{'prepare-replay':'skipped','replay':'skipped','q7':'skipped'})
+        prior=dict(namespace=v2.NAMESPACE,source_run_id='199',repository='owner/repo',code_commit='a'*40,
+            attempt=1,status='pre-ledger failure',experimental_attempt_consumed=False,retryable=False,jobs=jobs,job_results=needs)
+        runs=dict(workflow_runs=[dict(id=199,display_title=a.PREFIX+'1 previous-',status='completed',conclusion='failure')])
+        env=dict(GITHUB_RUN_ID='200',GITHUB_SHA='a'*40,GITHUB_REPOSITORY='owner/repo')
+        with tempfile.TemporaryDirectory() as td,patch.dict(os.environ,env),patch.object(a.remote,'run_info',return_value=current),patch.object(a.remote,'api',return_value=runs),patch.object(a,'sealed_download',return_value=prior):
+            self.assertTrue(a.authorize(Path(td)/'good',1)['accepted'])
+            prior['experimental_attempt_consumed']=True
+            with self.assertRaisesRegex(ValueError,'already used'):a.authorize(Path(td)/'bad',1)
+
+    def test_bundle_self_test_command_and_skip_contract(self):
+        from src.paper2.prototype.bundle_self_test import runner_command,EXPECTED_SKIPS
+        command=runner_command(ROOT/'src/paper2/prototype/paper2-g3-rehearsal-v2.yml')
+        self.assertEqual(command,"python -m unittest discover -s tests/paper2 -p 'test_phase5a*.py' -v -f")
+        self.assertEqual(EXPECTED_SKIPS,{
+            'test_generated_workflow_passes_actionlint_and_old_context_fails (test_phase5a_protocol.Protocol.test_generated_workflow_passes_actionlint_and_old_context_fails)':
+                'actionlint is an export-time gate; already enforced before bundle export'})
 
     def test_both_rehearsal_backends_use_their_own_caps_despite_7x_label(self):
         from src.paper2.prototype.cycle_protocol import cold_cycle_reference
