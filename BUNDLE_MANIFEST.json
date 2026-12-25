@@ -1,6 +1,6 @@
 {
   "schema": "paper2-export-v1",
-  "source_commit": "723d81eb98ef584b35241ed2429bef13541694b6",
+  "source_commit": "20bb5eb437125becaab387c20e40b9fcd5e43d51",
   "source_dirty": false,
   "baseline_sha256": "83b4a814f99c851c0b5fa4c44e6c2999ceff5f751f70f387e9dac03ec03079f3",
   "baseline_path": "PROTECTED_SHA256.txt",
@@ -84,7 +84,7 @@
       "returncode": 0,
       "stdout": "",
       "stderr": "",
-      "workflow_sha256": "e83a1cfb9ac7449963111998172132103d4122d79cd3e59ad024c32102e939a3"
+      "workflow_sha256": "b7ac777e40a07906339acdafcdad68d35a98b738d367b8ae505788f396b77d6e"
     },
     "paper2-g3-rehearsal.yml": {
       "version": "1.7.12",
@@ -145,7 +145,7 @@
       "path": ".github/workflows/paper2-g3-rehearsal-v2.yml",
       "origin": "generated",
       "origin_path": "generated:src/paper2/prototype/paper2-g3-rehearsal-v2.yml",
-      "sha256": "e83a1cfb9ac7449963111998172132103d4122d79cd3e59ad024c32102e939a3",
+      "sha256": "b7ac777e40a07906339acdafcdad68d35a98b738d367b8ae505788f396b77d6e",
       "frozen": false
     },
     {
@@ -355,7 +355,7 @@
     {
       "path": "src/paper2/prototype/bundle_self_test.py",
       "origin_path": "src/paper2/prototype/bundle_self_test.py",
-      "sha256": "13b43428c45adabdc9f251eae9ec8c7566c88763d244a4c580f92f05adaee73c",
+      "sha256": "845948a9d2667e263500e687bd18573b0e784257c3b988b107565a6df175173d",
       "frozen": false
     },
     {
@@ -451,7 +451,7 @@
     {
       "path": "src/paper2/prototype/empirical_replay.py",
       "origin_path": "src/paper2/prototype/empirical_replay.py",
-      "sha256": "0605df05e6edc83be21fe88793671ac8c1eb724c4b073f1b05c9f897e8f59c31",
+      "sha256": "3cbc2f1f035a3fe01f226bd113f43921ffb951d4f6bba0f0cd3ca200cb90ea41",
       "frozen": false
     },
     {
@@ -511,7 +511,7 @@
     {
       "path": "src/paper2/prototype/paper2-g3-rehearsal-v2.yml",
       "origin_path": "src/paper2/prototype/paper2-g3-rehearsal-v2.yml",
-      "sha256": "e83a1cfb9ac7449963111998172132103d4122d79cd3e59ad024c32102e939a3",
+      "sha256": "b7ac777e40a07906339acdafcdad68d35a98b738d367b8ae505788f396b77d6e",
       "frozen": false
     },
     {
@@ -1009,7 +1009,7 @@
     {
       "path": "tests/paper2/test_phase5a_rehearsal_v2.py",
       "origin_path": "tests/paper2/test_phase5a_rehearsal_v2.py",
-      "sha256": "5626978f723aa0a4bbe7e129942857321e8040082ca378bc46d3312e54d1bb5e",
+      "sha256": "2fc0dde035a82ac2d167f0a3772a074d7e5b12ebaf0995f24d03aef5714cf7d6",
       "frozen": false
     },
     {

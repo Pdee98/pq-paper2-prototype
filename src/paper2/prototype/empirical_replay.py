@@ -180,6 +180,19 @@ def historical_selection(receipt,code_commit):
     raise ValueError('undefined mechanism model selection')
 
 
+def canonical_q7_fields(value):
+    """Presentation only: preserve every field, value and duplicate entry.
+
+    Nested metric lists keep their order. Numeric equality stays Python's
+    existing equality, without rounding, tolerances or numeric conversion.
+    """
+    result=dict(value)
+    for name in ('comparisons','invalid_reasons'):
+        if isinstance(result.get(name),list):
+            result[name]=sorted(result[name],key=lambda row:json.dumps(row,sort_keys=True,separators=(',',':'),allow_nan=False))
+    return result
+
+
 def selection(receipt,code_commit):
     """Production accepts only the sealed, reproducible rehearsal-v2 Q7 reader."""
     if receipt is None:raise ValueError('production refuses without sealed rehearsal-v2 Q7 receipt')
@@ -210,7 +223,9 @@ def selection(receipt,code_commit):
             raise ValueError('embedded Q7 reader digest or source provenance mismatch')
         records.append(result)
     computed=q7.evaluate(records)
-    if any(value.get(k)!=v for k,v in computed.items()):raise ValueError('Q7 verdict does not reproduce sealed inputs')
+    if (any(k not in value for k in computed) or
+            canonical_q7_fields({k:value[k] for k in computed})!=canonical_q7_fields(computed)):
+        raise ValueError('Q7 verdict does not reproduce sealed inputs')
     if computed['verdict']=='SUPPORTED':return 'explicit'
     if computed['verdict']=='NOT SUPPORTED':return 'legacy'
     raise ValueError('INVALID Q7 evidence: no model selection')

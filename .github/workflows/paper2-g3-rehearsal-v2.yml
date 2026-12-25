@@ -163,7 +163,9 @@ jobs:
           timeout --signal=TERM --kill-after=10s 15m python -m src.paper2.prototype.provision --stage conformance --root "$G3_NATIVE" --artifacts "$G3_ROOT/control" --execute
       - name: Runner self-tests with visible failure evidence
         shell: bash
-        run: python -m unittest discover -s tests/paper2 -p 'test_phase5a*.py' -v -f > "$G3_ROOT/control/local-tests.txt" 2>&1 || { tail -n 60 "$G3_ROOT/control/local-tests.txt"; exit 1; }
+        run: |
+          python -m src.paper2.prototype.bundle_self_test --inventory . --inventory-output "$G3_ROOT/control/local-test-inventory.json"
+          python -m unittest discover -s tests/paper2 -p 'test_phase5a*.py' -v -f > "$G3_ROOT/control/local-tests.txt" 2>&1 || { tail -n 60 "$G3_ROOT/control/local-tests.txt"; exit 1; }
       - name: Authorise exactly the first or second diagnostic attempt
         run: python -m src.paper2.prototype.rehearsal_v2_attempts authorize --root "$G3_ROOT/control" --attempt "$ATTEMPT" --previous-run "$PREVIOUS_RUN"
       - name: Verified inventory 4

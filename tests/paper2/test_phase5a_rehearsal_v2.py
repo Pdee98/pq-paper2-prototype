@@ -204,6 +204,46 @@ class RehearsalV2(unittest.TestCase):
             replay.seal(historical,'MECHANISM_MANIFEST.json')
             with self.assertRaisesRegex(ValueError,'Q7 reader'):empirical.selection(historical,code)
 
+    def test_selector_representation_reversed_traversal_crlf_and_json_key_order(self):
+        original_walk=Path.rglob;original_save=replay.save
+        def reversed_inputs(path,pattern,*args,**kwargs):
+            values=list(original_walk(path,pattern,*args,**kwargs))
+            return iter(list(reversed(values)) if path.name=='inputs' and pattern=='result.json' else values)
+        def crlf_json(path,value):
+            original_save(path,value)
+            Path(path).write_bytes((json.dumps(value,sort_keys=True,indent=2,allow_nan=False).replace('\n','\r\n')+'\r\n').encode())
+        # Same scientific golden expectations; only sealed JSON bytes and
+        # directory enumeration differ. All original negative cases still run.
+        with patch.object(Path,'rglob',reversed_inputs),patch.object(replay,'save',crlf_json):
+            self.test_production_selector_only_accepts_sealed_reproducible_q7_reader()
+
+    def test_canonical_q7_preserves_all_fields_values_and_duplicate_causes(self):
+        value=q7.evaluate(records());value['invalid_reasons']=['b','a','a']
+        other=copy.deepcopy(value);other['comparisons'].reverse();other['invalid_reasons'].reverse()
+        self.assertEqual(empirical.canonical_q7_fields(value),empirical.canonical_q7_fields(other))
+        for mutate in (
+            lambda v:v['comparisons'][0]['metrics']['explicit'].__setitem__('mean_block_delay',12.001),
+            lambda v:v['invalid_reasons'].pop(),
+            lambda v:v.pop('excluded_from_G3'),
+            lambda v:v['comparisons'].append(copy.deepcopy(v['comparisons'][0])),
+        ):
+            altered=copy.deepcopy(other);mutate(altered)
+            self.assertNotEqual(empirical.canonical_q7_fields(value),empirical.canonical_q7_fields(altered))
+
+    def test_bundle_inventory_counts_duplicates_and_is_written_before_runner_command(self):
+        from src.paper2.prototype import bundle_self_test as gate
+        cases=[unittest.FunctionTestCase(lambda:None) for _ in range(2)]
+        suite=unittest.TestSuite([unittest.TestSuite(cases[:1]),unittest.TestSuite(cases[1:])])
+        with patch.object(gate.unittest.TestLoader,'discover',return_value=suite):
+            value=gate.test_inventory(ROOT)
+        self.assertEqual(value['discovered_count'],2);self.assertEqual(len(value['test_ids']),2)
+        self.assertEqual(value['test_ids'][0],value['test_ids'][1]) # duplicate case entries are never discarded
+        contract={k:value[k] for k in ('runner_command','test_ids','expected_skips')}
+        expected=hashlib.sha256(json.dumps(contract,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+        self.assertEqual(value['inventory_sha256'],expected)
+        text=(ROOT/'src/paper2/prototype/paper2-g3-rehearsal-v2.yml').read_text()
+        self.assertLess(text.index('--inventory .'),text.index("python -m unittest discover -s tests/paper2 -p 'test_phase5a*.py'"))
+
     def test_q7_hand_arithmetic_all_four_and_signs(self):
         result=q7.evaluate(records());self.assertEqual(result['verdict'],'SUPPORTED')
         self.assertEqual(len(result['comparisons']),4)
