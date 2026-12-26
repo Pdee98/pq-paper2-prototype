@@ -16,9 +16,27 @@ from src.paper2.prototype import analysis,corpus,export,replay,runner,runtime
 from src.paper2.model.service_times import ROOT
 from src.paper2.verify.invariants import check
 from tests.paper2._support import config
+from tests.paper2.test_phase5a_deviation5 import Clock
 
 
 class Replay(unittest.TestCase):
+    def require_valid_prototype(self, data):
+        """Expose the existing compared-result prerequisite without relaxing it."""
+        validity=data['prototype']['validity'];failed=[]
+        if validity.get('idle_fraction',0)>validity.get('idle_limit',0):
+            failed.append('idle_fraction > idle_limit')
+        gap=validity.get('p99_dispatch_gap_ns')
+        if gap is not None and gap>validity.get('gap_limit_ns',0):
+            failed.append('p99_dispatch_gap_ns > gap_limit_ns')
+        if gap is None and validity.get('idle_while_waiting_worker_seconds',0)!=0:
+            failed.append('missing dispatch gap with nonzero idle-while-waiting')
+        if validity.get('censored_gaps',0):failed.append('censored_gaps != 0')
+        if validity.get('memory_guard',{}).get('passed') is False:
+            failed.append('memory_guard.passed is false')
+        self.assertTrue(validity['passed'],
+            'prototype validity early return; failed guards='+repr(failed or ['unclassified validity failure'])+
+            '; values='+json.dumps(validity,sort_keys=True))
+
     @classmethod
     def setUpClass(cls):
         cls.temp=tempfile.TemporaryDirectory(prefix="paper2-replay-tests-");cls.addClassCleanup(cls.temp.cleanup)
@@ -32,7 +50,8 @@ class Replay(unittest.TestCase):
         index=None
         for rep in range(3):
             cfg=dict(cls.doc["workload"],replicate=rep,output_dir=str(cls.root/f"prototype-{rep}"))
-            e,m=runtime.run(cfg,cls.cp,sleep_seconds=.003)
+            with Clock(duration=3_000_000).patches():
+                e,m=runtime.run(cfg,cls.cp,sleep_seconds=.003)
             violations=check(e,e.parent/"jobs.csv",m)
             if violations:raise AssertionError(violations)
             proto=dict(events=str(e),manifest=str(m),metrics=analysis.metrics(e,e.parent/"jobs.csv",m,0,1),violations=violations)
@@ -60,6 +79,7 @@ class Replay(unittest.TestCase):
                 self.assertEqual(check(new_e,new_e.parent/"jobs.csv",new_m),[])
             result=replay.execute(self.inputs,"cell0-r0",root/"execution","123")
             self.assertNotIn("execution_error",result)
+            self.require_valid_prototype(result)
             self.assertEqual(result["seeds"],info["seeds"])
             self.assertEqual(result["prototype"]["violations"],[])
             self.assertEqual(result["primary"]["violations"],[])
@@ -148,6 +168,7 @@ class Replay(unittest.TestCase):
             self.assertIn(result.returncode,(0,1),result.stderr)
             data=replay.read(output/"result.json")
             self.assertNotIn("execution_error",data)
+            self.require_valid_prototype(data)
             self.assertEqual(data["primary"]["violations"],[])
             self.assertEqual(data["held_out"]["violations"],[])
 

@@ -1,0 +1,242 @@
+name: "Paper 2 DIAGNOSTIC attempt 2: replay sealed ARM artifacts only"
+run-name: Paper2 attempt-2 replay source-${{ inputs.source_run_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        type: string
+        required: true
+        default: '51918523930'
+        description: Authorised sealed ARM source (51918523930 only; no ARM rerun)
+permissions:
+  contents: read
+  actions: read
+defaults:
+  run:
+    shell: bash
+    working-directory: science
+env:
+  SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONPYCACHEPREFIX: /tmp/paper2-replay-pycache
+jobs:
+  prepare-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ATTEMPT: '2'
+      PREVIOUS_RUN: '51852422035'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: transport
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6304494030e0de7f65b138116d00657d9b18f3c3
+          path: science
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - id: matrix
+        run: python "$GITHUB_WORKSPACE/transport/src/paper2/prototype/rehearsal_v2_replay_only.py" matrix --root "$RUNNER_TEMP/v2-matrix" --source-run-id "$SOURCE_RUN_ID"
+  replay:
+    needs: prepare-replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.timeout_minutes }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.prepare-replay.outputs.matrix) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ATTEMPT: '2'
+      PREVIOUS_RUN: '51852422035'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PAPER2_RUNNER_LABEL: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: transport
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6304494030e0de7f65b138116d00657d9b18f3c3
+          path: science
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - run: echo "PYTHONPYCACHEPREFIX=$RUNNER_TEMP/pycache" >> "$GITHUB_ENV"
+      - run: python -m pip install --disable-pip-version-check cryptography==45.0.7
+      - name: Both registered models, both slots, independent G1 each
+        env:
+          RUN_ID: ${{ matrix.run_id }}
+        run: python "$GITHUB_WORKSPACE/transport/src/paper2/prototype/rehearsal_v2_replay_only.py" run --root "$RUNNER_TEMP/v2-inputs" --run-id "$RUN_ID" --output "$RUNNER_TEMP/result" --source-run-id "$SOURCE_RUN_ID"
+      - name: Inventory verified 1
+        id: inventory_verified_1
+        if: success()
+        env:
+          UPLOAD_PATH: ${{ runner.temp }}/evidence/
+        run: python -m src.paper2.prototype.upload_gate inventory --root "$UPLOAD_PATH"
+      - name: Seal verified 1
+        id: seal_verified_1
+        if: success()
+        env:
+          UPLOAD_PATH: ${{ runner.temp }}/evidence/
+        run: python -m src.paper2.prototype.upload_gate seal --root "$UPLOAD_PATH"
+      - name: Upload verified 1
+        if: success() && steps.inventory_verified_1.outcome == 'success' && steps.seal_verified_1.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: paper2-v2-evidence-${{ github.run_id }}-${{ matrix.run_id }}
+          path: ${{ runner.temp }}/evidence/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Inventory verified 2
+        id: inventory_verified_2
+        if: success()
+        env:
+          UPLOAD_PATH: ${{ runner.temp }}/capsule/
+        run: python -m src.paper2.prototype.upload_gate inventory --root "$UPLOAD_PATH"
+      - name: Seal verified 2
+        id: seal_verified_2
+        if: success()
+        env:
+          UPLOAD_PATH: ${{ runner.temp }}/capsule/
+        run: python -m src.paper2.prototype.upload_gate seal --root "$UPLOAD_PATH"
+      - name: Upload verified 2
+        if: success() && steps.inventory_verified_2.outcome == 'success' && steps.seal_verified_2.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: paper2-v2-result-${{ github.run_id }}-${{ matrix.run_id }}
+          path: ${{ runner.temp }}/capsule/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Preserve UNVERIFIED failure evidence
+        id: failure_evidence
+        if: failure() || cancelled()
+        env:
+          PAPER2_FAILURE_EVIDENCE: '1'
+        run: |
+          mkdir -p "$RUNNER_TEMP/paper2-failure-evidence"
+          echo UNVERIFIED > "$RUNNER_TEMP/paper2-failure-evidence/UNVERIFIED"
+          python -m src.paper2.prototype.failure_evidence --output "$RUNNER_TEMP/paper2-failure-evidence" "$RUNNER_TEMP/result" "$RUNNER_TEMP/v2-inputs" "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/capsule"
+      - name: Upload UNVERIFIED failure evidence
+        if: (failure() || cancelled()) && steps.failure_evidence.outcome == 'success'
+        env:
+          PAPER2_FAILURE_EVIDENCE: '1'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: failed-attempt-evidence-${{ github.run_id }}-${{ github.job }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/paper2-failure-evidence/
+          if-no-files-found: error
+  q7:
+    needs: [prepare-replay, replay]
+    if: always() && needs.prepare-replay.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ATTEMPT: '2'
+      PREVIOUS_RUN: '51852422035'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: transport
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6304494030e0de7f65b138116d00657d9b18f3c3
+          path: science
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Read only sealed result capsules; a missing cell is INVALID
+        run: |
+          python "$GITHUB_WORKSPACE/transport/src/paper2/prototype/rehearsal_v2_replay_only.py" fetch-results --root "$RUNNER_TEMP/results" --source-run-id "$SOURCE_RUN_ID"
+          python "$GITHUB_WORKSPACE/transport/src/paper2/prototype/rehearsal_v2_replay_only.py" gather --root "$RUNNER_TEMP/results" --output "$RUNNER_TEMP/q7" --source-run-id "$SOURCE_RUN_ID"
+      - name: Inventory verified 1
+        id: inventory_verified_1
+        if: success()
+        env:
+          UPLOAD_PATH: ${{ runner.temp }}/q7/
+        run: python -m src.paper2.prototype.upload_gate inventory --root "$UPLOAD_PATH"
+      - name: Seal verified 1
+        id: seal_verified_1
+        if: success()
+        env:
+          UPLOAD_PATH: ${{ runner.temp }}/q7/
+        run: python -m src.paper2.prototype.upload_gate seal --root "$UPLOAD_PATH"
+      - name: Upload verified 1
+        if: success() && steps.inventory_verified_1.outcome == 'success' && steps.seal_verified_1.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: paper2-v2-q7-${{ github.run_id }}
+          path: ${{ runner.temp }}/q7/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Preserve UNVERIFIED failure evidence
+        id: failure_evidence
+        if: failure() || cancelled()
+        env:
+          PAPER2_FAILURE_EVIDENCE: '1'
+        run: |
+          mkdir -p "$RUNNER_TEMP/paper2-failure-evidence"
+          echo UNVERIFIED > "$RUNNER_TEMP/paper2-failure-evidence/UNVERIFIED"
+          python -m src.paper2.prototype.failure_evidence --output "$RUNNER_TEMP/paper2-failure-evidence" "$RUNNER_TEMP/results" "$RUNNER_TEMP/q7"
+      - name: Upload UNVERIFIED failure evidence
+        if: (failure() || cancelled()) && steps.failure_evidence.outcome == 'success'
+        env:
+          PAPER2_FAILURE_EVIDENCE: '1'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: failed-attempt-evidence-${{ github.run_id }}-${{ github.job }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/paper2-failure-evidence/
+          if-no-files-found: error
+  outcome:
+    needs: [prepare-replay, replay, q7]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      V2_JOB_RESULTS: ${{ toJSON(needs) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: transport
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6304494030e0de7f65b138116d00657d9b18f3c3
+          path: science
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Seal attempt-2 replay outcome (no new attempt)
+        run: python "$GITHUB_WORKSPACE/transport/src/paper2/prototype/rehearsal_v2_replay_only.py" outcome --root "$RUNNER_TEMP/attempt-outcome" --source-run-id "$SOURCE_RUN_ID"
+      - name: Inventory verified outcome
+        id: inventory_verified_1
+        if: success()
+        run: python -m src.paper2.prototype.upload_gate inventory --root "$RUNNER_TEMP/attempt-outcome"
+      - name: Seal verified outcome
+        id: seal_verified_1
+        if: success()
+        run: python -m src.paper2.prototype.upload_gate seal --root "$RUNNER_TEMP/attempt-outcome"
+      - name: Upload verified attempt-2 replay outcome
+        if: success() && steps.inventory_verified_1.outcome == 'success' && steps.seal_verified_1.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: paper2-v2-replay-outcome-${{ github.run_id }}
+          path: ${{ runner.temp }}/attempt-outcome/
+          if-no-files-found: error
+          retention-days: 30

@@ -157,9 +157,9 @@ def fetch_current(destination):
     inventory.verify_checksums(ctl);bootstrap=replay.read(ctl/'CONTROL.json')
     known={}
     for item in bootstrap['packets']:
-        selected=[a for a in available if str(a['id'])==str(item['id'])]
-        if len(selected)!=1 or selected[0]['digest']!=item['digest']:raise ValueError('packet upload receipt mismatch')
-        known[str(item['id'])]=remote.download(selected[0],dest/('packet-'+str(item['id'])))
+        from .rehearsal_v2_replay_only import acknowledged
+        selected=acknowledged(available,item)
+        known[str(item['id'])]=remote.download(selected,dest/('packet-'+str(item['id'])))
     control=dest/'control';transport.verify(ctl,known,control)
     part=replay.read(control/'PART.json')
     if part['purpose']!=NAMESPACE or part['code_commit']!=os.environ['GITHUB_SHA'] or part['operational_status']!='complete':raise ValueError('v2 source provenance mismatch')

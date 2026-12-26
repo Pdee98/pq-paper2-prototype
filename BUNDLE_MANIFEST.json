@@ -1,6 +1,6 @@
 {
   "schema": "paper2-export-v1",
-  "source_commit": "6bf21784b65989e9c267f6882c1697bc27155816",
+  "source_commit": "982914116bcfd03292dbf076b4b0a70d3fc76132",
   "source_dirty": false,
   "baseline_sha256": "83b4a814f99c851c0b5fa4c44e6c2999ceff5f751f70f387e9dac03ec03079f3",
   "baseline_path": "PROTECTED_SHA256.txt",
@@ -78,6 +78,14 @@
       "stderr": "",
       "workflow_sha256": "359025b91f6a723138d2e271a18e5b40891086a5311a71fe7a17ed40a381df7a"
     },
+    "paper2-g3-rehearsal-v2-replay.yml": {
+      "version": "1.7.12",
+      "package_version": "1.7.12.25",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "workflow_sha256": "03d6e8d91deb8411ad0c2aa32879f7767244bc6a73d1853951cae6b6da27a5f6"
+    },
     "paper2-g3-rehearsal-v2.yml": {
       "version": "1.7.12",
       "package_version": "1.7.12.25",
@@ -139,6 +147,13 @@
       "origin": "generated",
       "origin_path": "generated:src/paper2/prototype/paper2-g3-production-replay.yml",
       "sha256": "359025b91f6a723138d2e271a18e5b40891086a5311a71fe7a17ed40a381df7a",
+      "frozen": false
+    },
+    {
+      "path": ".github/workflows/paper2-g3-rehearsal-v2-replay.yml",
+      "origin": "generated",
+      "origin_path": "generated:src/paper2/prototype/paper2-g3-rehearsal-v2-replay.yml",
+      "sha256": "03d6e8d91deb8411ad0c2aa32879f7767244bc6a73d1853951cae6b6da27a5f6",
       "frozen": false
     },
     {
@@ -521,6 +536,12 @@
       "frozen": false
     },
     {
+      "path": "src/paper2/prototype/paper2-g3-rehearsal-v2-replay.yml",
+      "origin_path": "src/paper2/prototype/paper2-g3-rehearsal-v2-replay.yml",
+      "sha256": "03d6e8d91deb8411ad0c2aa32879f7767244bc6a73d1853951cae6b6da27a5f6",
+      "frozen": false
+    },
+    {
       "path": "src/paper2/prototype/paper2-g3-rehearsal-v2.yml",
       "origin_path": "src/paper2/prototype/paper2-g3-rehearsal-v2.yml",
       "sha256": "b7ac777e40a07906339acdafcdad68d35a98b738d367b8ae505788f396b77d6e",
@@ -589,7 +610,7 @@
     {
       "path": "src/paper2/prototype/rehearsal_v2.py",
       "origin_path": "src/paper2/prototype/rehearsal_v2.py",
-      "sha256": "b090cc29efb91b7eb5b251220e7f7c165429739f16371d7ddea78509419bc6bd",
+      "sha256": "28d4e0038b883d5556bbe48688bff2a9d3f85695dc2cea8ed69584a45941f189",
       "frozen": false
     },
     {
@@ -602,6 +623,12 @@
       "path": "src/paper2/prototype/rehearsal_v2_q7.py",
       "origin_path": "src/paper2/prototype/rehearsal_v2_q7.py",
       "sha256": "b499e9d566af491816fa8ac9d80ddcc30b3a0422becb60259e9746adc7262180",
+      "frozen": false
+    },
+    {
+      "path": "src/paper2/prototype/rehearsal_v2_replay_only.py",
+      "origin_path": "src/paper2/prototype/rehearsal_v2_replay_only.py",
+      "sha256": "9dd6b28f135545f4f6c9d45502068f4d59207517546d37f6806c2418032c6196",
       "frozen": false
     },
     {
@@ -1021,7 +1048,7 @@
     {
       "path": "tests/paper2/test_phase5a_protocol.py",
       "origin_path": "tests/paper2/test_phase5a_protocol.py",
-      "sha256": "7f3e72140539034dec575807acb30c3642dc2a4398cfd862c05577b9e5eb6720",
+      "sha256": "88fe8d5e53dad23022f8e4d459584a6f8bd4cc1f4cc16f8ba06c86f2cf17ca34",
       "frozen": false
     },
     {
@@ -1039,13 +1066,19 @@
     {
       "path": "tests/paper2/test_phase5a_replay.py",
       "origin_path": "tests/paper2/test_phase5a_replay.py",
-      "sha256": "00c80307f763b09e42de05a03a903076371bbbd91f99429a5582d617b270c338",
+      "sha256": "902bc71415adc17302a6102567fc7e803be20532723b0c654f19a1a01f7fa78a",
       "frozen": false
     },
     {
       "path": "tests/paper2/test_phase5a_replay_performance.py",
       "origin_path": "tests/paper2/test_phase5a_replay_performance.py",
       "sha256": "3e168f42d089709ad9b1783990a018d780dfb002c064f36428aed53d6b4e6cc5",
+      "frozen": false
+    },
+    {
+      "path": "tests/paper2/test_phase5a_replay_transport.py",
+      "origin_path": "tests/paper2/test_phase5a_replay_transport.py",
+      "sha256": "dedcc78eed6d092b57dd7a975ff1f304cfea84e27bd290d2ed1b4bafaf7811ce",
       "frozen": false
     },
     {
