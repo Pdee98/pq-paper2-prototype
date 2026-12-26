@@ -20,6 +20,11 @@ def calibrate_once(corpus_path,k,output,replicate,warmup=2,measurement=10,diagno
     txs=list(corpus["transactions"].values())[:128]
     if len(txs)!=128 or not corpus["blocks"]:raise ValueError("calibration requires 128 distinct transaction messages and a block")
     block=next(iter(corpus["blocks"].values()))
+    from . import capture_capacity as sizing
+    timing=sizing.pilot(corpus_path)
+    allocation=dict(sizing.probe_bound(warmup+measurement,k,timing['minimum_ns']),backend=backend,path='occupancy')
+    if __import__('os').environ.get('PAPER2_CAPTURE_TIMERS')=='1':
+        sizing.preflight(output,allocation)
     fixed=[("admission",signed_parts(t)) for t in txs]+[("block_tx",signed_parts(t)) for t in txs]+[("block_sig",signed_parts(block))]
     keys=list({parts[2] for _,parts in fixed})
     from .gc_control import WindowGC, MemorySampler
@@ -32,8 +37,9 @@ def calibrate_once(corpus_path,k,output,replicate,warmup=2,measurement=10,diagno
     samples=[];running={};serial=0;decision=[];spans=[]
     epoch=None;end=(warmup+measurement)*1e9
     import platform
-    capture=Recorder(output,4_000_000,dict(window='occupancy',backend=backend,k=k,replicate=replicate,
-        host=platform.node(),calibration_only=True),cost=None if __import__('os').environ.get('PAPER2_CAPTURE_TIMERS')=='1' else measure_cost(output))
+    capture=Recorder(output,allocation['rows'],dict(window='occupancy',backend=backend,k=k,replicate=replicate,
+        host=platform.node(),calibration_only=True,capacity_formula=allocation,
+        pilot_timing=timing),cost=None if __import__('os').environ.get('PAPER2_CAPTURE_TIMERS')=='1' else measure_cost(output))
     boundaries=Boundaries(capture)
     def dispatch(worker):
         nonlocal serial
@@ -49,6 +55,7 @@ def calibrate_once(corpus_path,k,output,replicate,warmup=2,measurement=10,diagno
     complete=False
     try:
         control.enter();epoch=time.monotonic_ns();progress.phase('epoch',epoch_ns=epoch)
+        sampler.start()
         for worker in range(k):dispatch(worker)
         while running:
             sampler.sample()
@@ -80,11 +87,14 @@ def calibrate_once(corpus_path,k,output,replicate,warmup=2,measurement=10,diagno
                     spans.append(dict(id=len(spans),kind='_receive',start_ns=span_begin,end_ns=span_end,
                                       start_t=(span_begin-epoch)/1e9,end_t=(span_end-epoch)/1e9))
         progress.phase('drain_end',running=0)
+        sampler.finish()
         control.leave();workers.handshake("after")
         complete=True
     finally:
-        control.leave(partial=True);workers.close();monitor.finish(partial=bool(running));progress.close()
-        capture.finish(complete,boundaries.busy_ns)
+        try:sampler.finish()
+        finally:
+            control.leave(partial=True);workers.close();monitor.finish(partial=bool(running));progress.close()
+            capture.finish(complete,boundaries.busy_ns)
     partition=audit(output)
     if not partition['passed']:raise ValueError('INVALID: occupancy stage partition audit failed')
     (output/'stage-partition.json').write_text(json.dumps(partition,indent=2))

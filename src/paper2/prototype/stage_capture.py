@@ -5,6 +5,7 @@ Times are raw monotonic nanoseconds. No residual is fitted or subtracted.
 """
 import hashlib,json,mmap,os,struct,time
 from pathlib import Path
+from .capture_residency import CaptureMap, CHUNK, STAGE_WINDOW, TIMING_WINDOW
 
 SCHEMA='paper2-stage-capture-v1'
 TOLERANCE_NS=1
@@ -34,16 +35,16 @@ class CaptureOverflow(RuntimeError):pass
 
 class CaptureTimings:
     """Bounded durable observation samples; open count survives process timeout."""
-    def __init__(self,directory,capacity):
+    def __init__(self,directory,capacity,residency_control=True):
         self.file=(Path(directory)/'capture-timings.bin').open('x+b');self.capacity=capacity;self.count=0
-        self.file.truncate(16+8*capacity);self.map=mmap.mmap(self.file.fileno(),0)
-        struct.pack_into('<QQ',self.map,0,0,capacity)
+        self.file.truncate(16+8*capacity);self.map=CaptureMap(self.file,residency_control)
+        self.map.pack('<QQ',0,0,capacity)
     def __len__(self):return self.count
     def append(self,value):
-        struct.pack_into('<Q',self.map,16+8*self.count,value);self.count+=1
-        struct.pack_into('<Q',self.map,0,self.count)
+        self.map.pack('<Q',16+8*self.count,value);self.count+=1
+        self.map.pack('<Q',0,self.count)
     def __iter__(self):
-        for i in range(self.count):yield struct.unpack_from('<Q',self.map,16+8*i)[0]
+        for i in range(self.count):yield self.map.unpack('<Q',16+8*i)[0]
     def close(self):
         self.map.flush();self.map.close();self.file.truncate(16+8*self.count);self.file.close()
 
@@ -79,13 +80,13 @@ class Recorder:
     Preallocation and string catalogs precede the measured window. Existing
     entries are never edited. A killed process leaves a recoverable count/header.
     """
-    def __init__(self,directory,capacity,metadata,jobs=(),blocks=(),cost=None):
+    def __init__(self,directory,capacity,metadata,jobs=(),blocks=(),cost=None,residency_control=True):
         if isinstance(capacity,bool) or not isinstance(capacity,int) or capacity<1:raise ValueError('positive capture capacity required')
         self.directory=Path(directory);self.directory.mkdir(parents=True,exist_ok=True)
         self.path=self.directory/'stages.bin';self.file=self.path.open('x+b')
         self.capacity=capacity;self.count=0;self.closed=False;self.overflow=False
-        self.file.truncate(HEADER.size+capacity*ROW.size);self.map=mmap.mmap(self.file.fileno(),0)
-        HEADER.pack_into(self.map,0,MAGIC,0,capacity)
+        self.file.truncate(HEADER.size+capacity*ROW.size);self.map=CaptureMap(self.file,residency_control)
+        self.map.pack(HEADER,0,MAGIC,0,capacity)
         self.jobs=tuple(jobs);self.blocks=tuple(blocks)
         self.job_ids={name:i for i,name in enumerate(self.jobs)};self.block_ids={name:i for i,name in enumerate(self.blocks)}
         self.metadata=dict(metadata);self.cost=cost;self.receipt=None
@@ -94,13 +95,25 @@ class Recorder:
         from array import array
         self.in_place=os.environ.get('PAPER2_CAPTURE_TIMERS')=='1';self.timing_depth=0
         self.timing_limit=4*capacity+280*60*1000
-        self.timings=CaptureTimings(self.directory,self.timing_limit) if self.in_place else array('Q')
+        self.timings=CaptureTimings(self.directory,self.timing_limit,residency_control) if self.in_place else array('Q')
         self.timer_overhead=[]
         if self.in_place:
             for _ in range(1000):
                 a=time.monotonic_ns();self.timer_overhead.append(time.monotonic_ns()-a)
         self.idle=[-1,0,0,0,0,0];self.last_idle_poll=None;self.zero_progress_polls=0
         self._metadata('OPEN')
+        self.residency_receipt()
+
+    def residency_receipt(self):
+        value=dict(schema='paper2-capture-residency-v1',controlled=self.map.controlled,
+            chunk_bytes=CHUNK,stage_window_bytes=STAGE_WINDOW,timing_window_bytes=TIMING_WINDOW,
+            stage_peak_mapped_bytes=self.map.peak_mapped_bytes,stage_chunks_released=self.map.chunks_released,
+            timing_peak_mapped_bytes=self.timings.map.peak_mapped_bytes if self.in_place else 0,
+            timing_chunks_released=self.timings.map.chunks_released if self.in_place else 0,
+            counts_committed_after_record=True)
+        with (self.directory/'capture-residency.json').open('w',encoding='utf-8') as stream:
+            json.dump(value,stream);stream.write('\n');stream.flush()
+        return value
 
     def _metadata(self,status,**extra):
         value=dict(schema=SCHEMA,status=status,fields=FIELDS,events=EVENTS,families=FAMILIES,stages=STAGES,
@@ -120,8 +133,8 @@ class Recorder:
         if self.count==self.capacity:
             self.overflow=True;self.preserve('INVALID: capture overflow')
             raise CaptureOverflow('INVALID: stage capture overflow; evidence preserved')
-        ROW.pack_into(self.map,HEADER.size+self.count*ROW.size,t,event,family,stage,callback,parent,job,block,worker,size,branch,qa,qb,pool)
-        self.count+=1;struct.pack_into('<Q',self.map,8,self.count)
+        self.map.pack(ROW,HEADER.size+self.count*ROW.size,t,event,family,stage,callback,parent,job,block,worker,size,branch,qa,qb,pool)
+        self.count+=1;self.map.pack('<Q',8,self.count)
 
     @timed_capture
     def idle_interval(self,start,end,family):
@@ -148,11 +161,13 @@ class Recorder:
     def preserve(self,status='INVALID: partial capture'):
         self.flush_idle()
         if not self.closed:self.map.flush();self.file.flush();os.fsync(self.file.fileno())
+        self.residency_receipt()
         return self._metadata(status,overflow=self.overflow)
 
     def finish(self,complete,busy_ns=0):
         if self.closed:return self.receipt
         self.flush_idle()
+        self.residency_receipt()
         self.map.flush();self.map.close();self.file.truncate(HEADER.size+self.count*ROW.size);self.file.flush();os.fsync(self.file.fileno());self.file.close();self.closed=True
         if self.in_place:
             import math,statistics
@@ -306,6 +321,12 @@ class CapturedDispatcher:
         # Fixed before entry. Overflow fails instead of silently losing evidence.
         allocation=capacity_bound(self.config)
         capacity=self.config.get('stage_capture_capacity',allocation['rows'])
+        if os.environ.get('PAPER2_CAPTURE_TIMERS')=='1':
+            from .capture_capacity import preflight
+            path='cycle' if window=='representative-cycle' else 'finite-policy' if window=='dispatcher-probe' else 'prototype'
+            preflight(directory,dict(allocation,kind='CATALOGUE',rows=capacity,
+                      backend=self.corpus['backend'],k=self.pool.k,path=path),
+                      expected_rows=min(capacity,40*allocation['jobs']))
         import platform
         cost=None if os.environ.get('PAPER2_CAPTURE_TIMERS')=='1' else measure_cost(directory)
         self.stage_capture=Recorder(directory,capacity,dict(window=window,backend=self.corpus['backend'],

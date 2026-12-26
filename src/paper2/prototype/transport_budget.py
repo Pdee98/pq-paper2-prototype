@@ -23,12 +23,15 @@ def project(rows, groups, backends):
         raise RuntimeError('projected compact corpus exceeds an unchanged 2 GB limit')
     # Native/build/calibration reserve, retained canonical compressed downloads,
     # one full signing group, raw measurement+packet, and concurrent upload+download.
-    reserve=basis['native_calibration_reserve_bytes']
+    from .capture_capacity import calibration_projection
+    calibration=calibration_projection(backends)
+    reserve=basis['native_calibration_reserve_bytes']+calibration['raw_bytes']
     peak=math.ceil(reserve+total+full_group+2*largest+2*max(
         (r['transactions']*basis['backends'][r['cell']['backend']]['packet_compressed_per_tx']*1.25 for r in rows),default=0))
-    peak=max(peak,math.ceil(total+3*reserve))
-    return dict(compressed_upload_bytes=total+reserve,packet_compressed_bytes=total,
-                control_compressed_reserve_bytes=reserve,peak_runner_bytes=peak,
+    peak=max(peak,math.ceil(total+3*basis['native_calibration_reserve_bytes']+calibration['raw_bytes']))
+    return dict(compressed_upload_bytes=total+basis['native_calibration_reserve_bytes']+calibration['compressed_bytes'],packet_compressed_bytes=total,
+                control_compressed_reserve_bytes=basis['native_calibration_reserve_bytes']+calibration['compressed_bytes'],peak_runner_bytes=peak,
                 disk_threshold_bytes=math.ceil(1.5*peak),compact_compressed_bytes=math.ceil(compact_compressed*1.1),
                 compact_raw_bytes=math.ceil(compact_raw*1.1),
-                basis='v5 packet sizes; no assumed factoring/dedup savings; gzip margin 25%; native/calibration reserve 3 GiB UNVERIFIED')
+                calibration=calibration,
+                basis='v5 packets plus measured attempt-1 full-plan calibration projection; original native/build reserve retained separately')

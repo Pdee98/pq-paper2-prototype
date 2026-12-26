@@ -134,7 +134,16 @@ def prepare(root,part,attempt=1,purpose='validation',mode='initial',previous=Non
         cp=private/(b+'-pilot.json');pilot_start=time.perf_counter()
         cap=runner.STAGE_CAPS['pilot']-pilot_seconds
         require_budget(root,cap)
-        runner.fresh(build_pilot,(pilot_parameters,b,cp),cap)
+        pilot=runner.fresh(build_pilot,(pilot_parameters,b,cp),cap)
+        if 'pilot_timing' in pilot:
+            replay.save(root/(b+'-pilot-timing.json'),pilot['pilot_timing'])
+            directory=_pilot_receipt(root,b,pilot['pilot_timing'])
+            from .capture_capacity import preflight,probe_bound,extents
+            table=[dict(allocation=probe_bound(12,k,pilot['pilot_timing']['minimum_ns']),
+                        extents=extents(probe_bound(12,k,pilot['pilot_timing']['minimum_ns'])['rows'])) for k in (1,2,3)]
+            replay.save(directory/'capacity-table.json',dict(probes=table,catalogue=pilot['pilot_catalogue']))
+            preflight(directory,dict(table[-1]['allocation'],backend=b,path='occupancy'))
+            replay.seal(directory,'RESULT_MANIFEST.json')
         pilot_seconds+=time.perf_counter()-pilot_start
         replay.save(root/'pilot-times.json',dict(seconds=pilot_seconds,cap_seconds=runner.STAGE_CAPS['pilot']))
         if pilot_seconds>runner.STAGE_CAPS['pilot']:raise TimeoutError('unchanged pilot stage cap exceeded')
@@ -232,7 +241,16 @@ def run_slot(root,slot):
 def build_pilot(parameters,backend,path):
     doc=corpus.build(generate_workload(parameters),backend,primitive_checks=True)
     corpus.write(doc,path)
-    return dict(sha256=replay.sha256_file(path))
+    from .capture_capacity import measure_pilot
+    from .stage_capture import capacity_bound
+    return dict(sha256=replay.sha256_file(path),pilot_timing=measure_pilot(path),
+                pilot_catalogue=capacity_bound(doc['workload']))
+
+
+def _pilot_receipt(root,backend,value):
+    directory=root/(backend+'-pilot-sizing');directory.mkdir()
+    replay.save(directory/'result.json',value)
+    return directory
 
 
 def build_group(parameters,backend,path):

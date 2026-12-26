@@ -111,8 +111,10 @@ class MemorySampler:
     def __init__(self, progress, directory, pids=()):
         self.progress, self.directory, self.pids = progress, Path(directory), pids
         self.next_ns = 0
+        self.window_start = None; self.window_end = None; self.peaks = {}; self.minimum = None
+        self.samples = 0; self.finished = False
 
-    def sample(self, force=False):
+    def sample(self, force=False, phase='memory'):
         now = time.monotonic_ns()
         if not force and now < self.next_ns: return
         self.next_ns = now + 1_000_000_000
@@ -121,7 +123,12 @@ class MemorySampler:
             reasons = memory_failures(sample)
         except OSError as exc:
             sample = {}; reasons = ['memory telemetry unavailable: '+str(exc)]
-        if self.progress: self.progress.phase('memory', **sample, invalid=bool(reasons))
+        if sample:
+            if self.window_start is None:self.window_start=sample
+            self.window_end=sample;self.samples+=1
+            for pid,value in sample['rss_bytes'].items():self.peaks[pid]=max(value,self.peaks.get(pid,0))
+            self.minimum=sample['available_bytes'] if self.minimum is None else min(self.minimum,sample['available_bytes'])
+        if self.progress: self.progress.phase(phase, **sample, invalid=bool(reasons))
         if reasons:
             self.directory.mkdir(parents=True,exist_ok=True)
             value = dict(status='INVALID', reasons=reasons, monotonic_ns=now, **sample)
@@ -129,3 +136,16 @@ class MemorySampler:
                 json.dump(value, stream); stream.write('\n'); stream.flush()
             if self.progress: self.progress.phase('memory_stop', status='INVALID', reasons=reasons, **sample)
             raise MemoryStop('; '.join(reasons))
+
+    def start(self):
+        try:self.sample(force=True,phase='memory_start')
+        finally:self.next_ns=0
+
+    def finish(self):
+        if self.finished:return
+        try:self.sample(force=True,phase='memory_end')
+        finally:
+            self.finished=True
+            if self.progress:self.progress.phase('memory_window',start=self.window_start,end=self.window_end,
+                peak_rss_bytes=self.peaks,minimum_available_bytes=self.minimum,samples=self.samples,
+                peak_definition='maximum of start, 1 Hz and end samples; not continuous OS peak')

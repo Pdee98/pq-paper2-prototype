@@ -138,7 +138,9 @@ class Capture(unittest.TestCase):
             w=clock.workers(*args);w.processes=[];return w
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);doc=corpus.build(generate_workload(parameters(2560,0,.05,horizon=.1)),'sleep');cp=corpus.write(doc,root/'corpus.json')
-            with clock.patches(),patch.object(calibration,'Workers',side_effect=workers),patch.object(calibration,'wait',side_effect=clock.wait):
+            # The fake worker's fixed 100 us service is also its pilot minimum;
+            # no primitive runs on this synthetic worker path.
+            with clock.patches(),patch.object(calibration,'Workers',side_effect=workers),patch.object(calibration,'wait',side_effect=clock.wait),patch('src.paper2.prototype.capture_capacity.pilot',return_value=dict(minimum_ns=100000)):
                 calibration.calibrate_once(cp,1,root/'occupancy',0,0,.02)
             for name,window in (('','occupancy'),('dispatcher-fifo','dispatcher-probe'),('dispatcher-block_priority','dispatcher-probe')):
                 directory=root/'occupancy'/name;self.assertTrue(c.audit(directory)['passed'])

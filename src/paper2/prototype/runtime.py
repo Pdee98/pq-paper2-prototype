@@ -192,6 +192,7 @@ class LegacyRealtimeModel(Model):
         warmup_done=measurement_done=False
         self.scheduled_t=0
         try:
+            if sampler:sampler.start()
             while self.events or self.pool.running:
                 if sampler:sampler.sample()
                 now=(time.monotonic_ns()-self.epoch)/1e9
@@ -225,11 +226,15 @@ class LegacyRealtimeModel(Model):
                 raise RuntimeError("unfinished worker jobs")
             if self.progress:self.progress.phase("drain_end", drain_complete=not self.incomplete,
                 q_admission=self.pool.counts()[0],q_block=self.pool.counts()[1],running=len(self.pool.running),event_rows=self.row_count)
+            if sampler:sampler.finish()
             if control:control.leave(partial=self.incomplete)
             if not self.incomplete:self.workers.handshake("after")
         finally:
-            if control:control.leave(partial=True)
-            self.workers.close()
+            try:
+                if sampler:sampler.finish()
+            finally:
+                if control:control.leave(partial=True)
+                self.workers.close()
 
     def extra_manifest(self,directory):
         spans=directory/"dispatcher_spans.json"

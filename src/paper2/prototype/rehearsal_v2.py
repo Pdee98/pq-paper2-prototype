@@ -99,7 +99,12 @@ def qualify_projection(proj,rows,groups,root):
     """Fixed planning proxies; exact counts are generated before bulk signing."""
     if {r['cell_id'] for r in rows}!={5,9}:raise ValueError('both rehearsal cells must pass planned guard')
     verify_ledger(root)
-    stage=stage_volume(rows,3*1024**3,24.9584584585*112*(2+1/128))
+    from .capture_capacity import calibration_projection,OBSERVED_ZIP_RATIO
+    stage=stage_volume(rows,0,40*112*(2+1/128))
+    stage['stage_compressed_projection_bytes']=math.ceil(stage['stage_raw_bytes']/OBSERVED_ZIP_RATIO*1.25)
+    stage['added_peak_bytes']=stage['stage_compressed_projection_bytes']+2*max(
+        (math.ceil(r['transactions']*40*112*(2+1/128)) for r in rows),default=0)
+    stage['calibration_projection']=calibration_projection()
     # Account for preallocated stage mmap plus bounded observation timer storage.
     from .stage_capture import capacity_bound,ROW,HEADER
     from src.paper2.workload import generate_workload
