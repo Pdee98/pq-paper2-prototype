@@ -1,0 +1,1313 @@
+{
+  "schema": "paper2-authorised-memory-baselines-v1",
+  "authority": "Author decisions 2026-12-26; RUN7_LEGACY_DECISION_20261226.md",
+  "source_run_id": "51918523930",
+  "control_zip_sha256": "5a315600a8e62ad688437f92898b13caf0334901a8cf1e607b7faa01b105126d",
+  "convention": "Total RSS is a conservative upper bound; exact capture separation NOT RECORDED; add residency again; no subtraction.",
+  "entries": {
+    "ml_dsa_44/1/cycle": {
+      "status": "MEASURED attempt-2 total RSS upper bound",
+      "dispatcher_bytes": 2475745280,
+      "worker_bytes": 36106240,
+      "sources": [
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i0-r0/progress.jsonl",
+          "sha256": "4932446d2faf07a92346b710be562ae2cb315904763927d5d2070107ac728048",
+          "dispatcher": 2472947712,
+          "worker": 36098048,
+          "minimum_available_bytes": 13108424704,
+          "N": 63911,
+          "duration_s": 12.000267041
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i0-r1/progress.jsonl",
+          "sha256": "98961fba3d4b2d1a4e74b55d9e6c6a7d2d2fa6d24d5be668b81c0f694784305d",
+          "dispatcher": 2473914368,
+          "worker": 36098048,
+          "minimum_available_bytes": 13093777408,
+          "N": 63911,
+          "duration_s": 12.00021942
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i0-r2/progress.jsonl",
+          "sha256": "c7005828c9ad9fb49fac07cff04474c7167a89f46713e1a2e522ebe67554ed0d",
+          "dispatcher": 2475745280,
+          "worker": 36106240,
+          "minimum_available_bytes": 13110775808,
+          "N": 63911,
+          "duration_s": 12.000225389
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i1-r0/progress.jsonl",
+          "sha256": "859c9e712c6344f9077b90737782c52a59bdb02c8f307f60568c7bc18382f24a",
+          "dispatcher": 2002534400,
+          "worker": 36089856,
+          "minimum_available_bytes": 13564526592,
+          "N": 51070,
+          "duration_s": 12.00026981
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i1-r1/progress.jsonl",
+          "sha256": "d3ee25e4edbc1f6341d2dc10d93d67bc13622e0213b2744fd17a56afdb994399",
+          "dispatcher": 2019979264,
+          "worker": 36098048,
+          "minimum_available_bytes": 13527834624,
+          "N": 51070,
+          "duration_s": 12.0001321
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i1-r2/progress.jsonl",
+          "sha256": "dac383242084ea05eb27f7f8d4e4825d523b36eeae2bc6549f4be8b10edfc9b0",
+          "dispatcher": 2019827712,
+          "worker": 36098048,
+          "minimum_available_bytes": 13540024320,
+          "N": 51070,
+          "duration_s": 12.000121461
+        }
+      ],
+      "minimum_available_bytes": 13093777408
+    },
+    "ml_dsa_44/2/cycle": {
+      "status": "MEASURED attempt-2 total RSS upper bound",
+      "dispatcher_bytes": 4785455104,
+      "worker_bytes": 36114432,
+      "sources": [
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-cycle-i0-r0/progress.jsonl",
+          "sha256": "60796528235358bb88e2ecd0ecca26d85bc27f70282c632b77c7c136f23da24f",
+          "dispatcher": 4782452736,
+          "worker": 36114432,
+          "minimum_available_bytes": 10739433472,
+          "N": 131210,
+          "duration_s": 12.000232187
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-cycle-i0-r1/progress.jsonl",
+          "sha256": "274516564b0f700c0e4c4abaa129201a61f7144c781bec0d2d4c406f592c1ded",
+          "dispatcher": 4778008576,
+          "worker": 36102144,
+          "minimum_available_bytes": 10747236352,
+          "N": 131210,
+          "duration_s": 12.000315446
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-cycle-i0-r2/progress.jsonl",
+          "sha256": "be0a5073233f3003d04cb9824084a3c276608cceaa9d9b8663732012acee01f6",
+          "dispatcher": 4785455104,
+          "worker": 36110336,
+          "minimum_available_bytes": 10686599168,
+          "N": 131210,
+          "duration_s": 12.000142917
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-cycle-i1-r0/progress.jsonl",
+          "sha256": "5bf1099a11c6a0d066eac55192ed730e425aee72664a5616c0ff89f8569b0d6d",
+          "dispatcher": 3814400000,
+          "worker": 36114432,
+          "minimum_available_bytes": 11647475712,
+          "N": 102142,
+          "duration_s": 12.000406693
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-cycle-i1-r1/progress.jsonl",
+          "sha256": "ffbe2b2dd4e790bbdec9ad657c28109aee0647627904272bc5ae45bf5295a540",
+          "dispatcher": 3822637056,
+          "worker": 36114432,
+          "minimum_available_bytes": 11692818432,
+          "N": 102142,
+          "duration_s": 12.00022893
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-cycle-i1-r2/progress.jsonl",
+          "sha256": "94d1cce8a84c43e5fc9023b9577fb340bb70232c55994f06a6f6f2ff751d85a0",
+          "dispatcher": 3825057792,
+          "worker": 36106240,
+          "minimum_available_bytes": 11695919104,
+          "N": 102142,
+          "duration_s": 12.0004237
+        }
+      ],
+      "minimum_available_bytes": 10686599168
+    },
+    "ml_dsa_44/3/finite-policy": {
+      "status": "MEASURED attempt-2 total RSS upper bound",
+      "dispatcher_bytes": 145567744,
+      "worker_bytes": 36134912,
+      "sources": [
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k3-r0/dispatcher-block_priority/progress.jsonl",
+          "sha256": "e1883b5cb5eb1ccc3445a8e9212048b636fec68235fff08a1036a239c66022cd",
+          "dispatcher": 144326656,
+          "worker": 36098048,
+          "minimum_available_bytes": 15450255360,
+          "N": 0,
+          "duration_s": 0.130399283
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k3-r0/dispatcher-fifo/progress.jsonl",
+          "sha256": "1ead7e0560e07d33b834dbcb29ef8aa21be9f71695290927762e1bd0346a6186",
+          "dispatcher": 135839744,
+          "worker": 36134912,
+          "minimum_available_bytes": 15443755008,
+          "N": 0,
+          "duration_s": 0.131430053
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k3-r1/dispatcher-block_priority/progress.jsonl",
+          "sha256": "bf19314647c5ab116a8f408700c1f32b4b59eafcf1bba84af92ee26d9a725ccb",
+          "dispatcher": 145567744,
+          "worker": 36093952,
+          "minimum_available_bytes": 15450992640,
+          "N": 0,
+          "duration_s": 0.12950164
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k3-r1/dispatcher-fifo/progress.jsonl",
+          "sha256": "2faf7ae2e372c43f1eba19c6102b6f1567fa78f036744e732a41b620cab51a98",
+          "dispatcher": 137986048,
+          "worker": 36098048,
+          "minimum_available_bytes": 15442591744,
+          "N": 0,
+          "duration_s": 0.128378334
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k3-r2/dispatcher-block_priority/progress.jsonl",
+          "sha256": "27fe5d950c87c7853a8f0ecb755fa0b8ed9404f9564ce684dce92d924ffe3188",
+          "dispatcher": 145477632,
+          "worker": 36098048,
+          "minimum_available_bytes": 15406858240,
+          "N": 0,
+          "duration_s": 0.13083856
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k3-r2/dispatcher-fifo/progress.jsonl",
+          "sha256": "b26e771d1630b156d09b95f3047cf1987c890dc3ab58a2747c2110d7c5655bc1",
+          "dispatcher": 137027584,
+          "worker": 36134912,
+          "minimum_available_bytes": 15424856064,
+          "N": 0,
+          "duration_s": 0.129704179
+        }
+      ],
+      "minimum_available_bytes": 15406858240
+    },
+    "ml_dsa_44/2/prototype": {
+      "status": "MEASURED (attempt-2 window) x EMPIRICAL SCALING (attempt-2 window/run pairs) x 1.25",
+      "target_N": 125615,
+      "target_duration_s": 105,
+      "roles": [
+        {
+          "role": "dispatcher",
+          "target_N": 125615,
+          "target_duration_s": 105,
+          "window_rss_per_tx": 37448.43249593703,
+          "density_source": {
+            "source": "17901959617/calibration/ml_dsa_44-k2-cycle-i1-r2/progress.jsonl#memory_window",
+            "role": "dispatcher",
+            "pid": "29936",
+            "rss_bytes": 3825057792,
+            "N": 102142,
+            "duration_s": 12.0004237
+          },
+          "growth": 1.0030905923380915,
+          "growth_source": {
+            "backend": "xmss",
+            "k": 2,
+            "role": "dispatcher",
+            "window": {
+              "source": "17901959617/calibration/xmss-k2-cycle-i0-r1/progress.jsonl#memory_window",
+              "role": "dispatcher",
+              "pid": "29506",
+              "rss_bytes": 2112827392,
+              "N": 64598,
+              "duration_s": 12.002097704
+            },
+            "run": {
+              "source": "17902855178/prototype/progress.jsonl#memory_window",
+              "pid": "30232",
+              "rss_bytes": 2873655296,
+              "N": 87589,
+              "duration_s": 89.999397524
+            },
+            "ratio": 1.0030905923380915,
+            "ratio_fraction": "45320406448/45180771103"
+          },
+          "duration_factor": 1.1666770938691193,
+          "duration_source": {
+            "source": "17900849850/prototype/progress.jsonl",
+            "duration_s": 89.999195623,
+            "factor": "105000000000/89999195623"
+          },
+          "scaled_term_bytes": 6881387085.042106,
+          "scaled_term_fraction": "14732311131404056866816000000000000/2140892664420419435534567",
+          "absolute_floor_bytes": 5981818880.0,
+          "floor_source": {
+            "source": "17901959617/calibration/ml_dsa_44-k2-cycle-i0-r2/progress.jsonl#memory_window",
+            "role": "dispatcher",
+            "pid": "29901",
+            "rss_bytes": 4785455104,
+            "N": 131210,
+            "duration_s": 12.000142917
+          },
+          "binding": "scaled term",
+          "baseline_bytes": 6881387086,
+          "residency_stage_bytes": 134217728,
+          "residency_timing_bytes": 134217728,
+          "fixed_margin_bytes": 268435456,
+          "process_budget_bytes": 7418257998,
+          "process_limit_bytes": 12884901888,
+          "process_margin_bytes": 5466643890
+        },
+        {
+          "role": "worker",
+          "target_N": 125615,
+          "target_duration_s": 105,
+          "window_rss_per_tx": 353.57083276223295,
+          "density_source": {
+            "source": "17901959617/calibration/ml_dsa_44-k2-cycle-i1-r0/progress.jsonl#memory_window",
+            "role": "worker-0",
+            "pid": "29917",
+            "rss_bytes": 36114432,
+            "N": 102142,
+            "duration_s": 12.000406693
+          },
+          "growth": 1.0,
+          "growth_source": {
+            "backend": "ml_dsa_44",
+            "k": 1,
+            "role": "worker-0",
+            "window": {
+              "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i0-r0/progress.jsonl#memory_window",
+              "role": "worker-0",
+              "pid": "29828",
+              "rss_bytes": 36098048,
+              "N": 63911,
+              "duration_s": 12.000267041
+            },
+            "run": {
+              "source": "17900849850/prototype/progress.jsonl#memory_window",
+              "pid": "30129",
+              "rss_bytes": 36106240,
+              "N": 73221,
+              "duration_s": 89.999195623
+            },
+            "ratio": 0.8730487674465354,
+            "ratio_fraction": "563375465/645296673"
+          },
+          "duration_factor": 1.1666770938691193,
+          "duration_source": {
+            "source": "17900849850/prototype/progress.jsonl",
+            "duration_s": 89.999195623,
+            "factor": "105000000000/89999195623"
+          },
+          "scaled_term_bytes": 64770704.11918976,
+          "scaled_term_fraction": "3069162432000000000000/47385040408889",
+          "absolute_floor_bytes": 45143040.0,
+          "floor_source": {
+            "source": "17901959617/calibration/ml_dsa_44-k2-cycle-i0-r0/progress.jsonl#memory_window",
+            "role": "worker-0",
+            "pid": "29881",
+            "rss_bytes": 36114432,
+            "N": 131210,
+            "duration_s": 12.000232187
+          },
+          "binding": "scaled term",
+          "baseline_bytes": 64770705,
+          "residency_stage_bytes": 134217728,
+          "residency_timing_bytes": 134217728,
+          "fixed_margin_bytes": 268435456,
+          "process_budget_bytes": 601641617,
+          "process_limit_bytes": 12884901888,
+          "process_margin_bytes": 12283260271
+        }
+      ],
+      "dispatcher_bytes": 6881387086,
+      "worker_bytes": 64770705,
+      "minimum_available_bytes": 10686599168,
+      "sources": [
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i0-r0/progress.jsonl",
+          "sha256": "4932446d2faf07a92346b710be562ae2cb315904763927d5d2070107ac728048"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i0-r1/progress.jsonl",
+          "sha256": "98961fba3d4b2d1a4e74b55d9e6c6a7d2d2fa6d24d5be668b81c0f694784305d"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i0-r2/progress.jsonl",
+          "sha256": "c7005828c9ad9fb49fac07cff04474c7167a89f46713e1a2e522ebe67554ed0d"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i1-r0/progress.jsonl",
+          "sha256": "859c9e712c6344f9077b90737782c52a59bdb02c8f307f60568c7bc18382f24a"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i1-r1/progress.jsonl",
+          "sha256": "d3ee25e4edbc1f6341d2dc10d93d67bc13622e0213b2744fd17a56afdb994399"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i1-r2/progress.jsonl",
+          "sha256": "dac383242084ea05eb27f7f8d4e4825d523b36eeae2bc6549f4be8b10edfc9b0"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-r0/dispatcher-block_priority/progress.jsonl",
+          "sha256": "6c4a062b1551b3feda701168ee4c979cfe0afc614b1a3c2e1a4aa8d693948168"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-r0/dispatcher-fifo/progress.jsonl",
+          "sha256": "55763167ff43b3ad3343e9a57794e2eac667582cb7e5dfa246a927f38b07db68"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-r0/progress.jsonl",
+          "sha256": "41dbca4cf1cbf0fed9114aad1454d384729617bb17bef781d120de17babe1a19"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-r1/dispatcher-block_priority/progress.jsonl",
+          "sha256": "c4cc4b753ae19b6a6f15c6f03e6becc2c4b594837779153254de326821ab92bd"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-r1/dispatcher-fifo/progress.jsonl",
+          "sha256": "a8b67da59b5f71ad4a6f3a9c82581577ed061b2110385e3352829044f114ef3b"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-r1/progress.jsonl",
+          "sha256": "4941385996fca03fba7f19f90e0c081edc381936bef874e10e6de716c2dcf9d1"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-r2/dispatcher-block_priority/progress.jsonl",
+          "sha256": "1f09d6a0e57150b361cea8228f5f2f205e4f5f3c47ab80b2a48af0f566162f8b"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-r2/dispatcher-fifo/progress.jsonl",
+          "sha256": "00a916b30fc6eab11af425e642beebea87705271e138972f87a8215954980f52"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k1-r2/progress.jsonl",
+          "sha256": "80976ca33edeef6e3135e4fde7bdd3b8c167ba24b225560aae0c53c99f42612d"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-cycle-i0-r0/progress.jsonl",
+          "sha256": "60796528235358bb88e2ecd0ecca26d85bc27f70282c632b77c7c136f23da24f"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-cycle-i0-r1/progress.jsonl",
+          "sha256": "274516564b0f700c0e4c4abaa129201a61f7144c781bec0d2d4c406f592c1ded"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-cycle-i0-r2/progress.jsonl",
+          "sha256": "be0a5073233f3003d04cb9824084a3c276608cceaa9d9b8663732012acee01f6"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-cycle-i1-r0/progress.jsonl",
+          "sha256": "5bf1099a11c6a0d066eac55192ed730e425aee72664a5616c0ff89f8569b0d6d"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-cycle-i1-r1/progress.jsonl",
+          "sha256": "ffbe2b2dd4e790bbdec9ad657c28109aee0647627904272bc5ae45bf5295a540"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-cycle-i1-r2/progress.jsonl",
+          "sha256": "94d1cce8a84c43e5fc9023b9577fb340bb70232c55994f06a6f6f2ff751d85a0"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-r0/dispatcher-block_priority/progress.jsonl",
+          "sha256": "07340b8c14e32cec25703eaf15ff201f8ad64aac597db0cd9095e616d59e7e8e"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-r0/dispatcher-fifo/progress.jsonl",
+          "sha256": "38f0dafacb442bd806a76c91badc4778c83289bc1698b8ee8dafc1bfda4b067d"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-r0/progress.jsonl",
+          "sha256": "299474b7446a82c935d0b3902b664b72c05886baa10c9562f74984a124c870ba"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-r1/dispatcher-block_priority/progress.jsonl",
+          "sha256": "99e3c9db95163208760470a71ce16c36bf7fbba6207429efde6b106d679b22d6"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-r1/dispatcher-fifo/progress.jsonl",
+          "sha256": "96904e99d5b322be2df25a27bc2e0bc7467cae186aeea5d7cc01103de8d86ebc"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-r1/progress.jsonl",
+          "sha256": "08e6230aa3ce6cd18f5890890ae506ebf7a4e8376a21807544c72053b78094eb"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-r2/dispatcher-block_priority/progress.jsonl",
+          "sha256": "ce7c3accc75741a658ea84cd27013d14f606ec215544ef2e357486912ebfdcd2"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-r2/dispatcher-fifo/progress.jsonl",
+          "sha256": "70af14e07c8a30f3e3f5cc5eb4d929156fd6b5ac46fbec820518328824b5d65f"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k2-r2/progress.jsonl",
+          "sha256": "d0ea7383eafd0f89a4db00827b94d024f75bdf7d8ebd89f3517e2da625b05919"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k3-r0/dispatcher-block_priority/progress.jsonl",
+          "sha256": "e1883b5cb5eb1ccc3445a8e9212048b636fec68235fff08a1036a239c66022cd"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k3-r0/dispatcher-fifo/progress.jsonl",
+          "sha256": "1ead7e0560e07d33b834dbcb29ef8aa21be9f71695290927762e1bd0346a6186"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k3-r0/progress.jsonl",
+          "sha256": "dc93d008ead71fc3fdedfc5e4da904aadb89541d13bc933ae85923858d42e219"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k3-r1/dispatcher-block_priority/progress.jsonl",
+          "sha256": "bf19314647c5ab116a8f408700c1f32b4b59eafcf1bba84af92ee26d9a725ccb"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k3-r1/dispatcher-fifo/progress.jsonl",
+          "sha256": "2faf7ae2e372c43f1eba19c6102b6f1567fa78f036744e732a41b620cab51a98"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k3-r1/progress.jsonl",
+          "sha256": "c97a85a5838574163d7ce9778574d189a3cf09ea53498f1ca89042936c4cff6e"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k3-r2/dispatcher-block_priority/progress.jsonl",
+          "sha256": "27fe5d950c87c7853a8f0ecb755fa0b8ed9404f9564ce684dce92d924ffe3188"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k3-r2/dispatcher-fifo/progress.jsonl",
+          "sha256": "b26e771d1630b156d09b95f3047cf1987c890dc3ab58a2747c2110d7c5655bc1"
+        },
+        {
+          "source": "17901959617/calibration/ml_dsa_44-k3-r2/progress.jsonl",
+          "sha256": "925e7893cddf274ea93d454f5d856ef7159d9dbbe3b72710ea5c5d2d6d725a7e"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k1-cycle-i0-r0/progress.jsonl",
+          "sha256": "a5f27426c744d2e940d097bc5458e6dbdc1ece8d95e1a7c71d948c15b9d884c5"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k1-cycle-i0-r1/progress.jsonl",
+          "sha256": "565a0cd3c96357f1adedd6b8b165d4f56fddebc1c4c7104faf03da6339d1b337"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k1-cycle-i0-r2/progress.jsonl",
+          "sha256": "e0f9d3794d45e071322c1adea12eaf99d4ee3820ffd8199acbb87c0f742c90a2"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k1-cycle-i1-r0/progress.jsonl",
+          "sha256": "591b7f539368b987845c8471b3dcd585f072351b84a9c894f54f3e2b7f1b7ea0"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k1-cycle-i1-r1/progress.jsonl",
+          "sha256": "adfa6c594e52d35580c690a0fe5b8842ee82274a074b9d6403198e6ae50b220d"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k1-cycle-i1-r2/progress.jsonl",
+          "sha256": "c514a526f851d3a2954f13e73ee5994ea8b9bc174d214ac79436674936265573"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k1-r0/dispatcher-block_priority/progress.jsonl",
+          "sha256": "161d0b1dc78e537aaa5a75da5c7cbcd49023ed42c804c7c28e7d974ae35556c5"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k1-r0/dispatcher-fifo/progress.jsonl",
+          "sha256": "4bac329dd8ca7f999adafc4a2a22cca3dbeea302cae7eee59c822e9c1a38da1d"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k1-r0/progress.jsonl",
+          "sha256": "c8bdc94a4d5fefb1f3d1df802463d86f73b7138deae08c0a701b6e5fe4f41a91"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k1-r1/dispatcher-block_priority/progress.jsonl",
+          "sha256": "b4754d5685549573c5a6888a50607ae93ad1e2282cc8376771cf35cefb862845"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k1-r1/dispatcher-fifo/progress.jsonl",
+          "sha256": "8e739e65f08ea2d073a46889305e119f80f08eb7a5eee062acbd4e0a7b50128a"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k1-r1/progress.jsonl",
+          "sha256": "0f0d1fca1548c745b3d82f4ba7449ffba389bc243489c1a047a59fee270cbf5b"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k1-r2/dispatcher-block_priority/progress.jsonl",
+          "sha256": "084548d6de93487d7d15bd7d9542e497129448c00ce4ea4c4702a6a0258e8f12"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k1-r2/dispatcher-fifo/progress.jsonl",
+          "sha256": "ab46c9abbc6edef10097998f10f01ea93a566e4dc0ad51b3fb40e2125241f183"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k1-r2/progress.jsonl",
+          "sha256": "b8a38986d37391a833c70d8d1b77301658b71d40c27087fca4a790079b0c05ba"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k2-cycle-i0-r0/progress.jsonl",
+          "sha256": "fbd234702a546d6ee1be46501289ef1a686895089bd4092f1695a53348e00d98"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k2-cycle-i0-r1/progress.jsonl",
+          "sha256": "048f9c79d986a2a099c43b12dbc848adc829b850d1c6bafb7e270665e9d3a7b4"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k2-cycle-i0-r2/progress.jsonl",
+          "sha256": "9fc151c61793f44b82e9a43b52916cd861d111ee7fba039cddd21bdd44eb497c"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k2-cycle-i1-r0/progress.jsonl",
+          "sha256": "cf6291ee875ba05950a1c6daa5ff6f37122874b2fe95874c21d4849d1d95f02b"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k2-cycle-i1-r1/progress.jsonl",
+          "sha256": "14534b5155441049493c8b9940f5956190276267559a4fab2ccd115c9df7d265"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k2-cycle-i1-r2/progress.jsonl",
+          "sha256": "c7ac3f11975b26b02c9af38cc70fcb60d806dbd3bd93ca914b98789f777166b5"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k2-r0/dispatcher-block_priority/progress.jsonl",
+          "sha256": "eefd2512d2a3d26cb650a1908921beecee77ffadbbb0a2b2417327b4f9f9ae1c"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k2-r0/dispatcher-fifo/progress.jsonl",
+          "sha256": "8d5eb7d5e576a08b5c9ac0d23a898681a069683075fa5dfcc4aee932622e6fab"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k2-r0/progress.jsonl",
+          "sha256": "992978dc5a7027ba165fe3fc21798e04ae654869f62768130067c0bb9d763ec7"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k2-r1/dispatcher-block_priority/progress.jsonl",
+          "sha256": "b404bdfad51a12fcd6647ac982479729677cbb5b8071c9bdbbe43b9a1d7456d8"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k2-r1/dispatcher-fifo/progress.jsonl",
+          "sha256": "77250b62d112471bc123bc91ec3503e030c36b670d46cac3aff5ff36018e3989"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k2-r1/progress.jsonl",
+          "sha256": "fe00b4315938d5d7dfba43e42bfbe710a6346f7d01712632a3e277c2c9762157"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k2-r2/dispatcher-block_priority/progress.jsonl",
+          "sha256": "bceb66aab1e5f84b8fe012ea67c6e2b8191f42db5a8e464724e6e6aa69212817"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k2-r2/dispatcher-fifo/progress.jsonl",
+          "sha256": "514e5998ee95783d4000aaddf7d68b09a6c7e242fec1e4e1e0f98e5454ae1bec"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k2-r2/progress.jsonl",
+          "sha256": "e5909f4b970e9b892a9e2e97db7b2853ab95f8ae070d123548a52a781c6c62a9"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k3-r0/dispatcher-block_priority/progress.jsonl",
+          "sha256": "af9e727e93db569250f40f6023ff7af639281a6d4d8edd60846b8b0da0414e87"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k3-r0/dispatcher-fifo/progress.jsonl",
+          "sha256": "f425b18dd0ba7835b30d5284cbaf2b3f68a965a7e11533fe548503f690e28e18"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k3-r0/progress.jsonl",
+          "sha256": "5994ee44e0bf98979d732bdd1a18d5c13bd16bab50feb6d1ec0c732d6fea2c85"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k3-r1/dispatcher-block_priority/progress.jsonl",
+          "sha256": "ed6c472a88a6b74bf79bb2d56aeb8923662c0cbe567f3da0c5b14c4bc4de81ad"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k3-r1/dispatcher-fifo/progress.jsonl",
+          "sha256": "b587fe0179d772ba0e5e3ac1faa6b6c166f1fd1cb184b7f86d5cc0d32a8cf804"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k3-r1/progress.jsonl",
+          "sha256": "eec75ba23f9d135103cec5aeb2c7cf7b32a1926db33801936876c618e52d0ee1"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k3-r2/dispatcher-block_priority/progress.jsonl",
+          "sha256": "979858b14339f7b2a255a1688b7dfd28657a1171b1c18d34ccdbd39b1ce8e391"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k3-r2/dispatcher-fifo/progress.jsonl",
+          "sha256": "9d4a302bfdd7c6e27646ba5a1c34dceff43096a17d36541ab16e39bbcc09d369"
+        },
+        {
+          "source": "17901959617/calibration/xmss-k3-r2/progress.jsonl",
+          "sha256": "4d3e1916b0ffb5a4ccc90b3d6b8eebf289857ee8c7815e6f1ff687eed8ce10a7"
+        },
+        {
+          "source": "17900849850/prototype/progress.jsonl",
+          "sha256": "b97e8c2e684b19b2b821d1622b6e3df9300b4de83293d231260b71d077efe27b"
+        },
+        {
+          "source": "17902855178/prototype/progress.jsonl",
+          "sha256": "b5dc35be4a34e41e49bb937c686d5a45ec9392fe946a79262cee8f5c1521a939"
+        }
+      ],
+      "window_run_inputs": [
+        {
+          "backend": "xmss",
+          "k": 2,
+          "role": "dispatcher",
+          "window": {
+            "source": "17901959617/calibration/xmss-k2-cycle-i0-r0/progress.jsonl#memory_window",
+            "role": "dispatcher",
+            "pid": "29495",
+            "rss_bytes": 2113449984,
+            "N": 64598,
+            "duration_s": 12.000420662
+          },
+          "run": {
+            "source": "17902855178/prototype/progress.jsonl#memory_window",
+            "pid": "30232",
+            "rss_bytes": 2873655296,
+            "N": 87589,
+            "duration_s": 89.999397524
+          },
+          "ratio": 1.0027950962616323,
+          "ratio_fraction": "45320406448/45194084631"
+        },
+        {
+          "backend": "xmss",
+          "k": 2,
+          "role": "worker-0",
+          "window": {
+            "source": "17901959617/calibration/xmss-k2-cycle-i0-r0/progress.jsonl#memory_window",
+            "role": "worker-0",
+            "pid": "29501",
+            "rss_bytes": 36302848,
+            "N": 64598,
+            "duration_s": 12.000420662
+          },
+          "run": {
+            "source": "17902855178/prototype/progress.jsonl#memory_window",
+            "pid": "30238",
+            "rss_bytes": 36327424,
+            "N": 87589,
+            "duration_s": 89.999397524
+          },
+          "ratio": 0.7380119765790888,
+          "ratio_fraction": "572919662/776301307"
+        },
+        {
+          "backend": "xmss",
+          "k": 2,
+          "role": "worker-1",
+          "window": {
+            "source": "17901959617/calibration/xmss-k2-cycle-i0-r0/progress.jsonl#memory_window",
+            "role": "worker-1",
+            "pid": "29502",
+            "rss_bytes": 36306944,
+            "N": 64598,
+            "duration_s": 12.000420662
+          },
+          "run": {
+            "source": "17902855178/prototype/progress.jsonl#memory_window",
+            "pid": "30239",
+            "rss_bytes": 36319232,
+            "N": 87589,
+            "duration_s": 89.999397524
+          },
+          "ratio": 0.7377623108097621,
+          "ratio_fraction": "286395233/388194448"
+        },
+        {
+          "backend": "xmss",
+          "k": 2,
+          "role": "dispatcher",
+          "window": {
+            "source": "17901959617/calibration/xmss-k2-cycle-i0-r1/progress.jsonl#memory_window",
+            "role": "dispatcher",
+            "pid": "29506",
+            "rss_bytes": 2112827392,
+            "N": 64598,
+            "duration_s": 12.002097704
+          },
+          "run": {
+            "source": "17902855178/prototype/progress.jsonl#memory_window",
+            "pid": "30232",
+            "rss_bytes": 2873655296,
+            "N": 87589,
+            "duration_s": 89.999397524
+          },
+          "ratio": 1.0030905923380915,
+          "ratio_fraction": "45320406448/45180771103"
+        },
+        {
+          "backend": "xmss",
+          "k": 2,
+          "role": "worker-0",
+          "window": {
+            "source": "17901959617/calibration/xmss-k2-cycle-i0-r1/progress.jsonl#memory_window",
+            "role": "worker-0",
+            "pid": "29510",
+            "rss_bytes": 36302848,
+            "N": 64598,
+            "duration_s": 12.002097704
+          },
+          "run": {
+            "source": "17902855178/prototype/progress.jsonl#memory_window",
+            "pid": "30238",
+            "rss_bytes": 36327424,
+            "N": 87589,
+            "duration_s": 89.999397524
+          },
+          "ratio": 0.7380119765790888,
+          "ratio_fraction": "572919662/776301307"
+        },
+        {
+          "backend": "xmss",
+          "k": 2,
+          "role": "worker-1",
+          "window": {
+            "source": "17901959617/calibration/xmss-k2-cycle-i0-r1/progress.jsonl#memory_window",
+            "role": "worker-1",
+            "pid": "29511",
+            "rss_bytes": 36311040,
+            "N": 64598,
+            "duration_s": 12.002097704
+          },
+          "run": {
+            "source": "17902855178/prototype/progress.jsonl#memory_window",
+            "pid": "30239",
+            "rss_bytes": 36319232,
+            "N": 87589,
+            "duration_s": 89.999397524
+          },
+          "ratio": 0.737679088890889,
+          "ratio_fraction": "572790466/776476485"
+        },
+        {
+          "backend": "xmss",
+          "k": 2,
+          "role": "dispatcher",
+          "window": {
+            "source": "17901959617/calibration/xmss-k2-cycle-i0-r2/progress.jsonl#memory_window",
+            "role": "dispatcher",
+            "pid": "29533",
+            "rss_bytes": 2118787072,
+            "N": 64598,
+            "duration_s": 12.000372439
+          },
+          "run": {
+            "source": "17902855178/prototype/progress.jsonl#memory_window",
+            "pid": "30232",
+            "rss_bytes": 2873655296,
+            "N": 87589,
+            "duration_s": 89.999397524
+          },
+          "ratio": 1.0002691200814657,
+          "ratio_fraction": "22660203224/22654106549"
+        },
+        {
+          "backend": "xmss",
+          "k": 2,
+          "role": "worker-0",
+          "window": {
+            "source": "17901959617/calibration/xmss-k2-cycle-i0-r2/progress.jsonl#memory_window",
+            "role": "worker-0",
+            "pid": "29538",
+            "rss_bytes": 36286464,
+            "N": 64598,
+            "duration_s": 12.000372439
+          },
+          "run": {
+            "source": "17902855178/prototype/progress.jsonl#memory_window",
+            "pid": "30238",
+            "rss_bytes": 36327424,
+            "N": 87589,
+            "duration_s": 89.999397524
+          },
+          "ratio": 0.7383452024405084,
+          "ratio_fraction": "572919662/775950951"
+        },
+        {
+          "backend": "xmss",
+          "k": 2,
+          "role": "worker-1",
+          "window": {
+            "source": "17901959617/calibration/xmss-k2-cycle-i0-r2/progress.jsonl#memory_window",
+            "role": "worker-1",
+            "pid": "29539",
+            "rss_bytes": 36302848,
+            "N": 64598,
+            "duration_s": 12.000372439
+          },
+          "run": {
+            "source": "17902855178/prototype/progress.jsonl#memory_window",
+            "pid": "30239",
+            "rss_bytes": 36319232,
+            "N": 87589,
+            "duration_s": 89.999397524
+          },
+          "ratio": 0.7378455515082625,
+          "ratio_fraction": "572790466/776301307"
+        },
+        {
+          "backend": "xmss",
+          "k": 2,
+          "role": "dispatcher",
+          "window": {
+            "source": "17901959617/calibration/xmss-k2-cycle-i1-r0/progress.jsonl#memory_window",
+            "role": "dispatcher",
+            "pid": "29542",
+            "rss_bytes": 1869393920,
+            "N": 55718,
+            "duration_s": 12.00021846
+          },
+          "run": {
+            "source": "17902855178/prototype/progress.jsonl#memory_window",
+            "pid": "30232",
+            "rss_bytes": 2873655296,
+            "N": 87589,
+            "duration_s": 89.999397524
+          },
+          "ratio": 0.9778670152236986,
+          "ratio_fraction": "39090411568/39975181655"
+        },
+        {
+          "backend": "xmss",
+          "k": 2,
+          "role": "worker-0",
+          "window": {
+            "source": "17901959617/calibration/xmss-k2-cycle-i1-r0/progress.jsonl#memory_window",
+            "role": "worker-0",
+            "pid": "29546",
+            "rss_bytes": 36298752,
+            "N": 55718,
+            "duration_s": 12.00021846
+          },
+          "run": {
+            "source": "17902855178/prototype/progress.jsonl#memory_window",
+            "pid": "30238",
+            "rss_bytes": 36327424,
+            "N": 87589,
+            "duration_s": 89.999397524
+          },
+          "ratio": 0.6366325801008325,
+          "ratio_fraction": "35297353/55443837"
+        },
+        {
+          "backend": "xmss",
+          "k": 2,
+          "role": "worker-1",
+          "window": {
+            "source": "17901959617/calibration/xmss-k2-cycle-i1-r0/progress.jsonl#memory_window",
+            "role": "worker-1",
+            "pid": "29547",
+            "rss_bytes": 36270080,
+            "N": 55718,
+            "duration_s": 12.00021846
+          },
+          "run": {
+            "source": "17902855178/prototype/progress.jsonl#memory_window",
+            "pid": "30239",
+            "rss_bytes": 36319232,
+            "N": 87589,
+            "duration_s": 89.999397524
+          },
+          "ratio": 0.636992169919622,
+          "ratio_fraction": "494051506/775600595"
+        },
+        {
+          "backend": "xmss",
+          "k": 2,
+          "role": "dispatcher",
+          "window": {
+            "source": "17901959617/calibration/xmss-k2-cycle-i1-r1/progress.jsonl#memory_window",
+            "role": "dispatcher",
+            "pid": "29556",
+            "rss_bytes": 1873350656,
+            "N": 55718,
+            "duration_s": 12.00014485
+          },
+          "run": {
+            "source": "17902855178/prototype/progress.jsonl#memory_window",
+            "pid": "30232",
+            "rss_bytes": 2873655296,
+            "N": 87589,
+            "duration_s": 89.999397524
+          },
+          "ratio": 0.9758016455557424,
+          "ratio_fraction": "39090411568/40059792629"
+        },
+        {
+          "backend": "xmss",
+          "k": 2,
+          "role": "worker-0",
+          "window": {
+            "source": "17901959617/calibration/xmss-k2-cycle-i1-r1/progress.jsonl#memory_window",
+            "role": "worker-0",
+            "pid": "29560",
+            "rss_bytes": 36311040,
+            "N": 55718,
+            "duration_s": 12.00014485
+          },
+          "run": {
+            "source": "17902855178/prototype/progress.jsonl#memory_window",
+            "pid": "30238",
+            "rss_bytes": 36327424,
+            "N": 87589,
+            "duration_s": 89.999397524
+          },
+          "ratio": 0.6364171376033364,
+          "ratio_fraction": "494162942/776476485"
+        },
+        {
+          "backend": "xmss",
+          "k": 2,
+          "role": "worker-1",
+          "window": {
+            "source": "17901959617/calibration/xmss-k2-cycle-i1-r1/progress.jsonl#memory_window",
+            "role": "worker-1",
+            "pid": "29561",
+            "rss_bytes": 36286464,
+            "N": 55718,
+            "duration_s": 12.00014485
+          },
+          "run": {
+            "source": "17902855178/prototype/progress.jsonl#memory_window",
+            "pid": "30239",
+            "rss_bytes": 36319232,
+            "N": 87589,
+            "duration_s": 89.999397524
+          },
+          "ratio": 0.6367045563425052,
+          "ratio_fraction": "494051506/775950951"
+        },
+        {
+          "backend": "xmss",
+          "k": 2,
+          "role": "dispatcher",
+          "window": {
+            "source": "17901959617/calibration/xmss-k2-cycle-i1-r2/progress.jsonl#memory_window",
+            "role": "dispatcher",
+            "pid": "29563",
+            "rss_bytes": 1875349504,
+            "N": 55718,
+            "duration_s": 12.000173778
+          },
+          "run": {
+            "source": "17902855178/prototype/progress.jsonl#memory_window",
+            "pid": "30232",
+            "rss_bytes": 2873655296,
+            "N": 87589,
+            "duration_s": 89.999397524
+          },
+          "ratio": 0.9747615838693978,
+          "ratio_fraction": "39090411568/40102536061"
+        },
+        {
+          "backend": "xmss",
+          "k": 2,
+          "role": "worker-0",
+          "window": {
+            "source": "17901959617/calibration/xmss-k2-cycle-i1-r2/progress.jsonl#memory_window",
+            "role": "worker-0",
+            "pid": "29568",
+            "rss_bytes": 36286464,
+            "N": 55718,
+            "duration_s": 12.000173778
+          },
+          "run": {
+            "source": "17902855178/prototype/progress.jsonl#memory_window",
+            "pid": "30238",
+            "rss_bytes": 36327424,
+            "N": 87589,
+            "duration_s": 89.999397524
+          },
+          "ratio": 0.6368481685126512,
+          "ratio_fraction": "494162942/775950951"
+        },
+        {
+          "backend": "xmss",
+          "k": 2,
+          "role": "worker-1",
+          "window": {
+            "source": "17901959617/calibration/xmss-k2-cycle-i1-r2/progress.jsonl#memory_window",
+            "role": "worker-1",
+            "pid": "29569",
+            "rss_bytes": 36311040,
+            "N": 55718,
+            "duration_s": 12.000173778
+          },
+          "run": {
+            "source": "17902855178/prototype/progress.jsonl#memory_window",
+            "pid": "30239",
+            "rss_bytes": 36319232,
+            "N": 87589,
+            "duration_s": 89.999397524
+          },
+          "ratio": 0.6362736226326288,
+          "ratio_fraction": "494051506/776476485"
+        },
+        {
+          "backend": "ml_dsa_44",
+          "k": 1,
+          "role": "dispatcher",
+          "window": {
+            "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i0-r0/progress.jsonl#memory_window",
+            "role": "dispatcher",
+            "pid": "29815",
+            "rss_bytes": 2472947712,
+            "N": 63911,
+            "duration_s": 12.000267041
+          },
+          "run": {
+            "source": "17900849850/prototype/progress.jsonl#memory_window",
+            "pid": "30122",
+            "rss_bytes": 2668154880,
+            "N": 73221,
+            "duration_s": 89.999195623
+          },
+          "ratio": 0.9417509327675687,
+          "ratio_fraction": "13877314985/14735653029"
+        },
+        {
+          "backend": "ml_dsa_44",
+          "k": 1,
+          "role": "worker-0",
+          "window": {
+            "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i0-r0/progress.jsonl#memory_window",
+            "role": "worker-0",
+            "pid": "29828",
+            "rss_bytes": 36098048,
+            "N": 63911,
+            "duration_s": 12.000267041
+          },
+          "run": {
+            "source": "17900849850/prototype/progress.jsonl#memory_window",
+            "pid": "30129",
+            "rss_bytes": 36106240,
+            "N": 73221,
+            "duration_s": 89.999195623
+          },
+          "ratio": 0.8730487674465354,
+          "ratio_fraction": "563375465/645296673"
+        },
+        {
+          "backend": "ml_dsa_44",
+          "k": 1,
+          "role": "dispatcher",
+          "window": {
+            "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i0-r1/progress.jsonl#memory_window",
+            "role": "dispatcher",
+            "pid": "29831",
+            "rss_bytes": 2473914368,
+            "N": 63911,
+            "duration_s": 12.00021942
+          },
+          "run": {
+            "source": "17900849850/prototype/progress.jsonl#memory_window",
+            "pid": "30122",
+            "rss_bytes": 2668154880,
+            "N": 73221,
+            "duration_s": 89.999195623
+          },
+          "ratio": 0.9413829535030313,
+          "ratio_fraction": "13877314985/14741413081"
+        },
+        {
+          "backend": "ml_dsa_44",
+          "k": 1,
+          "role": "worker-0",
+          "window": {
+            "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i0-r1/progress.jsonl#memory_window",
+            "role": "worker-0",
+            "pid": "29836",
+            "rss_bytes": 36098048,
+            "N": 63911,
+            "duration_s": 12.00021942
+          },
+          "run": {
+            "source": "17900849850/prototype/progress.jsonl#memory_window",
+            "pid": "30129",
+            "rss_bytes": 36106240,
+            "N": 73221,
+            "duration_s": 89.999195623
+          },
+          "ratio": 0.8730487674465354,
+          "ratio_fraction": "563375465/645296673"
+        },
+        {
+          "backend": "ml_dsa_44",
+          "k": 1,
+          "role": "dispatcher",
+          "window": {
+            "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i0-r2/progress.jsonl#memory_window",
+            "role": "dispatcher",
+            "pid": "29838",
+            "rss_bytes": 2475745280,
+            "N": 63911,
+            "duration_s": 12.000225389
+          },
+          "run": {
+            "source": "17900849850/prototype/progress.jsonl#memory_window",
+            "pid": "30122",
+            "rss_bytes": 2668154880,
+            "N": 73221,
+            "duration_s": 89.999195623
+          },
+          "ratio": 0.9406867634062196,
+          "ratio_fraction": "2775462997/2950464602"
+        },
+        {
+          "backend": "ml_dsa_44",
+          "k": 1,
+          "role": "worker-0",
+          "window": {
+            "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i0-r2/progress.jsonl#memory_window",
+            "role": "worker-0",
+            "pid": "29844",
+            "rss_bytes": 36106240,
+            "N": 63911,
+            "duration_s": 12.000225389
+          },
+          "run": {
+            "source": "17900849850/prototype/progress.jsonl#memory_window",
+            "pid": "30129",
+            "rss_bytes": 36106240,
+            "N": 73221,
+            "duration_s": 89.999195623
+          },
+          "ratio": 0.8728506849127983,
+          "ratio_fraction": "63911/73221"
+        },
+        {
+          "backend": "ml_dsa_44",
+          "k": 1,
+          "role": "dispatcher",
+          "window": {
+            "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i1-r0/progress.jsonl#memory_window",
+            "role": "dispatcher",
+            "pid": "29846",
+            "rss_bytes": 2002534400,
+            "N": 51070,
+            "duration_s": 12.00026981
+          },
+          "run": {
+            "source": "17900849850/prototype/progress.jsonl#memory_window",
+            "pid": "30122",
+            "rss_bytes": 2668154880,
+            "N": 73221,
+            "duration_s": 89.999195623
+          },
+          "ratio": 0.9293113737836948,
+          "ratio_fraction": "221781689/238651646"
+        },
+        {
+          "backend": "ml_dsa_44",
+          "k": 1,
+          "role": "worker-0",
+          "window": {
+            "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i1-r0/progress.jsonl#memory_window",
+            "role": "worker-0",
+            "pid": "29850",
+            "rss_bytes": 36089856,
+            "N": 51070,
+            "duration_s": 12.00026981
+          },
+          "run": {
+            "source": "17900849850/prototype/progress.jsonl#memory_window",
+            "pid": "30129",
+            "rss_bytes": 36106240,
+            "N": 73221,
+            "duration_s": 89.999195623
+          },
+          "ratio": 0.697794139052242,
+          "ratio_fraction": "450182050/645150231"
+        },
+        {
+          "backend": "ml_dsa_44",
+          "k": 1,
+          "role": "dispatcher",
+          "window": {
+            "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i1-r1/progress.jsonl#memory_window",
+            "role": "dispatcher",
+            "pid": "29854",
+            "rss_bytes": 2019979264,
+            "N": 51070,
+            "duration_s": 12.0001321
+          },
+          "run": {
+            "source": "17900849850/prototype/progress.jsonl#memory_window",
+            "pid": "30122",
+            "rss_bytes": 2668154880,
+            "N": 73221,
+            "duration_s": 89.999195623
+          },
+          "ratio": 0.9212856921253558,
+          "ratio_fraction": "11089084450/12036531713"
+        },
+        {
+          "backend": "ml_dsa_44",
+          "k": 1,
+          "role": "worker-0",
+          "window": {
+            "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i1-r1/progress.jsonl#memory_window",
+            "role": "worker-0",
+            "pid": "29860",
+            "rss_bytes": 36098048,
+            "N": 51070,
+            "duration_s": 12.0001321
+          },
+          "run": {
+            "source": "17900849850/prototype/progress.jsonl#memory_window",
+            "pid": "30129",
+            "rss_bytes": 36106240,
+            "N": 73221,
+            "duration_s": 89.999195623
+          },
+          "ratio": 0.6976357834096566,
+          "ratio_fraction": "450182050/645296673"
+        },
+        {
+          "backend": "ml_dsa_44",
+          "k": 1,
+          "role": "dispatcher",
+          "window": {
+            "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i1-r2/progress.jsonl#memory_window",
+            "role": "dispatcher",
+            "pid": "29865",
+            "rss_bytes": 2019827712,
+            "N": 51070,
+            "duration_s": 12.000121461
+          },
+          "run": {
+            "source": "17900849850/prototype/progress.jsonl#memory_window",
+            "pid": "30122",
+            "rss_bytes": 2668154880,
+            "N": 73221,
+            "duration_s": 89.999195623
+          },
+          "ratio": 0.9213548181643657,
+          "ratio_fraction": "5544542225/6017814327"
+        },
+        {
+          "backend": "ml_dsa_44",
+          "k": 1,
+          "role": "worker-0",
+          "window": {
+            "source": "17901959617/calibration/ml_dsa_44-k1-cycle-i1-r2/progress.jsonl#memory_window",
+            "role": "worker-0",
+            "pid": "29873",
+            "rss_bytes": 36098048,
+            "N": 51070,
+            "duration_s": 12.000121461
+          },
+          "run": {
+            "source": "17900849850/prototype/progress.jsonl#memory_window",
+            "pid": "30129",
+            "rss_bytes": 36106240,
+            "N": 73221,
+            "duration_s": 89.999195623
+          },
+          "ratio": 0.6976357834096566,
+          "ratio_fraction": "450182050/645296673"
+        }
+      ]
+    }
+  }
+}

@@ -374,6 +374,13 @@ def execute(root,run_id,output,source_run_id=None):
     result=dict(run_id=run_id,cell_id=run["cell_id"],replicate=run["replicate"],cell=info["cell"],
         code_commit=index["code_commit"],source_run_id=run.get("source_run_id",index["source_run_id"]),input_sha256=run["manifest_sha256"],
         seeds=info["seeds"])
+    if 'model_selection' in info:
+        from .run7_authority import verify_selection,support_audit
+        selected=stage('author legacy selection verification',verify_selection,directory/'legacy-selection')
+        if selected!=info['model_selection'] or selected!=index.get('model_selection'):
+            raise ValueError('production legacy selection differs from sealed inputs')
+        result['model_selection']=selected
+        result['exact_size_support_audit']=support_audit(info)
     try:
         result["prototype"]=stage("prototype post-processing",postprocess_prototype,directory,output/"prototype-check")
         if read(directory/'config.json').get('g3_input_version')==6:

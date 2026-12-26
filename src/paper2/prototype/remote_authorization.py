@@ -161,8 +161,9 @@ def fetch(output,run_id=None):
             transport_sha256=replay.sha256_file(uploaded_control/'TRANSPORT.json'),part_sha256=bootstrap['part_sha256']))
         artifact_integrity.write_checksums(control)
         for artifact in bootstrap['packets']:
-            aid=str(artifact['id']);row=by_id[aid]
-            if row.get('expired') or row['digest'].removeprefix('sha256:')!=artifact['digest'].removeprefix('sha256:'):
+            from .rehearsal_v2_replay_only import acknowledged
+            aid=str(artifact['id']);row=acknowledged(rows,artifact)
+            if row.get('expired'):
                 raise ValueError('missing/expired or changed canonical artifact')
         if run_id:
             target=next((r for r in part['completed'] if r['run_id']==run_id),None)

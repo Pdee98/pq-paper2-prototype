@@ -88,15 +88,17 @@ class Residency(unittest.TestCase):
     def test_scoped_prior_guard_evidence_and_unknown_path_refused(self):
         for k,path in ((1,'cycle'),(2,'cycle'),(3,'finite-policy')):
             value=c.baseline_evidence(dict(backend='ml_dsa_44',k=k,path=path))
-            self.assertEqual(value['status'],'BOUNDED BY PRIOR GUARD PASS (rehearsal v1) + window')
-            self.assertIsNone(value['bytes'])
-        self.assertEqual(c.baseline_evidence(dict(backend='ml_dsa_44',k=2,path='prototype'))['status'],'NOT RECORDED')
+            self.assertEqual(value['status'],'MEASURED attempt-2 total RSS upper bound')
+            self.assertGreater(value['bytes'],0)
+        # Author 2026-12-26 supplies measured/scaled k2 prototype evidence;
+        # an actually undocumented path must still be refused.
+        self.assertEqual(c.baseline_evidence(dict(backend='ml_dsa_44',k=2,path='undocumented'))['status'],'NOT RECORDED')
         memory=dict(rss_bytes={'1':1000},available_bytes=64*c.GIB,total_bytes=64*c.GIB)
         with tempfile.TemporaryDirectory() as td,patch.object(g,'memory_snapshot',return_value=memory),patch.object(c.shutil,'disk_usage',return_value=type('Disk',(),{'free':1000*c.GIB})()):
             with self.assertRaisesRegex(ValueError,'baseline NOT RECORDED'):
-                c.preflight(Path(td)/'missing',dict(rows=1,backend='ml_dsa_44',k=2,path='prototype'))
+                c.preflight(Path(td)/'missing',dict(rows=1,backend='ml_dsa_44',k=2,path='undocumented'))
             accepted=c.preflight(Path(td)/'accepted',dict(rows=1,backend='ml_dsa_44',k=2,path='cycle'))
-            self.assertEqual(accepted['historical_baseline']['status'],'BOUNDED BY PRIOR GUARD PASS (rehearsal v1) + window')
+            self.assertEqual(accepted['historical_baseline']['status'],'MEASURED attempt-2 total RSS upper bound')
             self.assertEqual(accepted['measured_preallocation_rss_bytes'],1000)
 
     def test_window_start_sampled_peak_and_end_are_flushed(self):

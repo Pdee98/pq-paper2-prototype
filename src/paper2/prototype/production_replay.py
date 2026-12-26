@@ -37,6 +37,11 @@ def controls(downloads,rehearsal=False):
     if rehearsal:
         if len(found)!=1 or {int(i) for i in found[0]['cells']}!={5,9}: raise ValueError('incorrect rehearsal cohort')
     else:
+        from .run7_authority import selection,seed_ledger
+        import hashlib
+        expected_ledger=hashlib.sha256((json.dumps(seed_ledger(),separators=(',',':'))+'\n').encode()).hexdigest()
+        if any(d.get('model_selection')!=selection() or d.get('seed_ledger_sha256')!=expected_ledger for d in found):
+            raise ValueError('author legacy selection and registered ledger required for production')
         initial=[d for d in found if d['mode']=='initial']
         if len(initial)!=2 or {d['part'] for d in initial}!={'7X','7M'}: raise ValueError('both completed parts required')
         for d in found:
@@ -76,6 +81,7 @@ def catalogue(downloads,rehearsal=False):
         status=replay.PENDING,followup_cells=[r['cell_id'] for r in runs if r['replicate']==3],
         part_receipts=[{k:p[k] for k in ('part','attempt','mode','operational_status','source_run_id')} for p in parts])
     if rehearsal:index['purpose']='DIAGNOSTIC rehearsal; excluded from G3'
+    else:index['model_selection']=parts[0]['model_selection']
     # Dependency archives may hold only objects needed by the selected packet.
     for candidate in Path(downloads).glob('packet-*'):
         if candidate.is_dir():known[candidate.name.removeprefix('packet-')]=candidate
@@ -155,6 +161,8 @@ def gather(downloads,results,output,rehearsal=False):
         seal=replay.read(original);row=next((r for r in seal['files'] if r['path']=='result.json'),None)
         if row is None or row['sha256']!=replay.sha256_file(path): raise ValueError('result not bound to original seal')
         result=replay.read(path);rid=result['run_id']
+        if not rehearsal and result.get('model_selection')!=index['model_selection']:
+            raise ValueError('result author legacy selection mismatch')
         if rid not in docs:raise ValueError('unknown result')
         part,source,_=docs[rid]
         if result.get('seeds')!=source['info']['seeds']:raise ValueError('result seed mismatch')
@@ -163,6 +171,9 @@ def gather(downloads,results,output,rehearsal=False):
         records.append(result);paths.append(path)
     # D1-D3 remains the single evaluator; diagnostic cohort never counts as G3.
     report=g3_decision.gather_records(index,records)
+    if not rehearsal:
+        report['model_selection']=index['model_selection']
+        report['exact_size_support_audit']={r['run_id']:r.get('exact_size_support_audit') for r in records}
     if rehearsal:
         expected={r['run_id'] for r in index['runs']}
         passed=not index['excluded_cells'] and len(records)==len(expected) and {r['run_id'] for r in records}==expected

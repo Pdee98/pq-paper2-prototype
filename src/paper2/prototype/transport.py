@@ -194,8 +194,9 @@ def acknowledge(source, upload, downloaded, artifact, known_roots=None):
 
 def verify_uploaded_zip(path,expected):
     import zipfile
+    from .rehearsal_v2_replay_only import canonical_digest
     if path is None or not expected: raise ValueError('uploaded archive digest required')
-    if sha256_file(Path(path))!=expected.removeprefix('sha256:'):
+    if sha256_file(Path(path))!=canonical_digest(expected):
         raise ValueError('uploaded archive digest mismatch')
     with zipfile.ZipFile(path) as archive:
         if archive.testzip() is not None: raise ValueError('uploaded archive CRC mismatch')

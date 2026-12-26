@@ -141,7 +141,7 @@ def export(destination,allow_dirty=False):
                             sha256=sha256_file(target),frozen=False))
     lint=workflow_lints["paper2-g3.yml"]
     generated={
-        "README.md": "This is a research prototype for an unpublished study (Paper 2; authors Appiah, Opoku and Asare, Kumasi Technical University). Results are not yet published or peer-reviewed. Run #7 validation remains unconditionally blocked in this preparation bundle; removal requires a passing production rehearsal and author approval in a later bundle. Manually dispatch paper2-g3-rehearsal (no inputs) for DIAGNOSTIC run paper2-g3-rehearsal-v1, then paper2-g3-production-replay with source_7x=<rehearsal run ID>, rehearsal=true and all other source inputs empty. It restores losslessly compressed canonical artifacts, checks prototype and paired simulations, and writes a sealed DIAGNOSTIC gather. These outputs never count as G3. The synthetic validation dry-run and its separate timing-only job remain available through paper2-g3-validation-dryrun with timing_source_run_id=42354911778. All workflows require manual dispatch; export never pushes or dispatches.\n",
+        "README.md": "This is a research prototype for an unpublished study (Paper 2; authors Appiah, Opoku and Asare, Kumasi Technical University). Results are not yet published or peer-reviewed. Author decision 2026-12-26 activates run #7 with the registered legacy model after final rehearsal-v2 Q7 INVALID; the latency gap is a limitation and exact-size support failure is a finding. Manually dispatch paper2-g3.yml with part=7X, attempt=1, mode=initial and empty prior/follow-up inputs; then repeat for part=7M. When both parts finish, dispatch paper2-g3-production-replay.yml with their source_7x and source_7m run IDs and rehearsal=false. The sealed gather applies registered D1-D3; held-out comparisons are diagnostic only. Operational retries and D1 follow-ups require sealed authorization. The author selection and verified Q7 receipt are shipped as provenance; no raw experimental corpus is shipped. Export never pushes or dispatches.\n",
         "LICENSE": "License to be decided by the authors before publication.\n",
     }
     for name,content in generated.items():
@@ -154,8 +154,8 @@ def export(destination,allow_dirty=False):
         source_only_tests=SOURCE_ONLY_TESTS,export_audit=audit,actionlint=lint,actionlint_workflows=workflow_lints,files=sorted(records,key=lambda r:r["path"]),
         self_descriptors=["BUNDLE_MANIFEST.json","BUNDLE_MANIFEST.sha256"],
         excluded_mutable_directories=[".git","artifacts","__pycache__"],
-        no_results_or_calibration_data=True,preparation_only=True,validation_blocked=True,
-        validation_gate="Run #7 blocked: replay timeouts not finalised; dry-run and timing receipts required")
+        no_results_or_calibration_data=False,no_raw_results_or_calibration_data=True,preparation_only=False,validation_blocked=False,
+        validation_gate="author-approved legacy activation 2026-12-26",selected_model="legacy")
     path=destination/"BUNDLE_MANIFEST.json";path.write_bytes(json.dumps(manifest,indent=2).encode()+b"\n")
     (destination/"BUNDLE_MANIFEST.sha256").write_bytes((sha256_file(path)+"  BUNDLE_MANIFEST.json\n").encode())
     verify(destination)

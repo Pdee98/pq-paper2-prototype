@@ -42,7 +42,9 @@ class PhaseFPreparation(unittest.TestCase):
         exporter = (base / 'export.py').read_text()
         self.assertIn('paper2-arm-disk-probe.yml', exporter)
         validation = (base / 'paper2-g3.yml').read_text()
-        self.assertIn('Run #7 blocked:', validation)
+        # Author 2026-12-26 lifts the production gate in the new legacy bundle.
+        self.assertNotIn('Run #7 blocked:', validation)
+        self.assertIn('PAPER2_CAPTURE_NAMESPACE: paper2-g3-v1', validation)
 
     def test_rehearsal_v2_named_seeds_disjoint_from_validation(self):
         from src.paper2.model.service_times import derive_seed, STREAM_NAMES

@@ -390,5 +390,6 @@ class RehearsalV2(unittest.TestCase):
         self.assertIn('Both registered models, both slots, independent G1 each',text)
         self.assertIn('needs: [prepare-replay, replay]',text)
         self.assertIn('failed-attempt-evidence-',text);self.assertIn('/UNVERIFIED',text)
-        self.assertEqual(hashlib.sha256((base/'paper2-g3.yml').read_bytes()).hexdigest(),'b04b725b93f0dd3325b5fe708759c75c718804d888314d3b2e19f60ce4efa4f6')
+        # Author 2026-12-26 activates only the legacy production route.
+        self.assertEqual(hashlib.sha256((base/'paper2-g3.yml').read_bytes()).hexdigest(),'fd9b95ee56ca37478df30dd5ddfeec80d54491493d753a5b32d4337bf33a3796')
         self.assertEqual(hashlib.sha256((base/'paper2-g3-rehearsal.yml').read_bytes()).hexdigest(),'80f9a73c225745da18a3f37805f36db8efdae9a324dbf941b5dcb0cc89965a2c')

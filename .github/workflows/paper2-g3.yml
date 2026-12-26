@@ -43,15 +43,13 @@ jobs:
       ATTEMPT: ${{ inputs.attempt }}
       MODE: ${{ inputs.mode }}
       PURPOSE: validation
+      PAPER2_CAPTURE_TIMERS: '1'
+      PAPER2_CAPTURE_NAMESPACE: paper2-g3-v1
       PREVIOUS_RUN: ${{ inputs.previous_run_id }}
       AGGREGATE_RUN: ${{ inputs.aggregate_run_id }}
       FOLLOWUP_CELLS: ${{ inputs.cells }}
     steps:
-      - name: Run 7 preparation gate (unconditional)
-        shell: bash
-        run: |
-          echo "Run #7 blocked: replay timeouts not finalised; dry-run and timing receipts required"
-          exit 1
+
       - name: Set runner-temp paths
         shell: bash
         run: |
@@ -178,7 +176,7 @@ jobs:
           timeout --signal=TERM --kill-after=10s 15m python -m src.paper2.prototype.provision --stage conformance --root "$G3_NATIVE" --artifacts "$G3_ROOT/control" --execute
       - name: Runner self-tests with visible failure evidence
         shell: bash
-        run: python -m unittest discover -s tests/paper2 -p 'test_phase5a*.py' -v > "$G3_ROOT/control/local-tests.txt" 2>&1 || { tail -n 60 "$G3_ROOT/control/local-tests.txt"; exit 1; }
+        run: python -m unittest discover -s tests/paper2 -p 'test_phase5a*.py' -v -f > "$G3_ROOT/control/local-tests.txt" 2>&1 || { tail -n 60 "$G3_ROOT/control/local-tests.txt"; exit 1; }
       - name: Validate prior attempt and sealed follow-up authorization
         shell: bash
         run: |

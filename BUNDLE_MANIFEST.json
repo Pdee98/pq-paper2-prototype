@@ -1,6 +1,6 @@
 {
   "schema": "paper2-export-v1",
-  "source_commit": "982914116bcfd03292dbf076b4b0a70d3fc76132",
+  "source_commit": "c99655545f0b88f8357fc3d8d8b68312b69eaa3f",
   "source_dirty": false,
   "baseline_sha256": "83b4a814f99c851c0b5fa4c44e6c2999ceff5f751f70f387e9dac03ec03079f3",
   "baseline_path": "PROTECTED_SHA256.txt",
@@ -51,7 +51,7 @@
     "returncode": 0,
     "stdout": "",
     "stderr": "",
-    "workflow_sha256": "b04b725b93f0dd3325b5fe708759c75c718804d888314d3b2e19f60ce4efa4f6"
+    "workflow_sha256": "fd9b95ee56ca37478df30dd5ddfeec80d54491493d753a5b32d4337bf33a3796"
   },
   "actionlint_workflows": {
     "paper2-arm-disk-probe.yml": {
@@ -124,7 +124,7 @@
       "returncode": 0,
       "stdout": "",
       "stderr": "",
-      "workflow_sha256": "b04b725b93f0dd3325b5fe708759c75c718804d888314d3b2e19f60ce4efa4f6"
+      "workflow_sha256": "fd9b95ee56ca37478df30dd5ddfeec80d54491493d753a5b32d4337bf33a3796"
     }
   },
   "files": [
@@ -188,7 +188,7 @@
       "path": ".github/workflows/paper2-g3.yml",
       "origin": "generated",
       "origin_path": "generated:src/paper2/prototype/paper2-g3.yml",
-      "sha256": "b04b725b93f0dd3325b5fe708759c75c718804d888314d3b2e19f60ce4efa4f6",
+      "sha256": "fd9b95ee56ca37478df30dd5ddfeec80d54491493d753a5b32d4337bf33a3796",
       "frozen": false
     },
     {
@@ -208,7 +208,7 @@
       "path": "README.md",
       "origin": "generated",
       "origin_path": "generated",
-      "sha256": "adc108dd25181b8c7445b45f70ddd21ad5d4ecae6ece216808e38b15330d4bd3",
+      "sha256": "6553091f69ecd6422abee2d2f00d073727eeeca6ca3f10a12a426901b588f93d",
       "frozen": false
     },
     {
@@ -388,7 +388,7 @@
     {
       "path": "src/paper2/prototype/capture_capacity.py",
       "origin_path": "src/paper2/prototype/capture_capacity.py",
-      "sha256": "e9b73531405286cff4b612f4216548fb5897289cb2c10c599ca5b7578103e7b2",
+      "sha256": "4dc709d223d728479d267ef8260c2e5b5ebb1c672a12062065397d04f80a0cf4",
       "frozen": false
     },
     {
@@ -484,7 +484,7 @@
     {
       "path": "src/paper2/prototype/export.py",
       "origin_path": "src/paper2/prototype/export.py",
-      "sha256": "b645f384c50940641f81cf9f120b29b7b3bba6433c5ea3a0968c1af03e76fc78",
+      "sha256": "d1be5d6b6694497351dee485e57671b1458993e7c35faf7f39d6e860a117ef43",
       "frozen": false
     },
     {
@@ -496,7 +496,7 @@
     {
       "path": "src/paper2/prototype/g3_decision.py",
       "origin_path": "src/paper2/prototype/g3_decision.py",
-      "sha256": "db404c8ee6f27d4ee759518c9a89dbca58cc0e5282e863322102bab7a4770086",
+      "sha256": "4314fb33dc82536155ba6b7167baae3cfc6a45cee9bcfaf4850854de07e4a407",
       "frozen": false
     },
     {
@@ -568,7 +568,7 @@
     {
       "path": "src/paper2/prototype/paper2-g3.yml",
       "origin_path": "src/paper2/prototype/paper2-g3.yml",
-      "sha256": "b04b725b93f0dd3325b5fe708759c75c718804d888314d3b2e19f60ce4efa4f6",
+      "sha256": "fd9b95ee56ca37478df30dd5ddfeec80d54491493d753a5b32d4337bf33a3796",
       "frozen": false
     },
     {
@@ -580,13 +580,13 @@
     {
       "path": "src/paper2/prototype/production.py",
       "origin_path": "src/paper2/prototype/production.py",
-      "sha256": "71e87215ca153980b0da26b1de79b1bb3cbc4003d31a6e2786e4dd19c3e08252",
+      "sha256": "b59cec4710f80a73f8934e598c06e7449fee579ec94400718146f9fcb0bc7e81",
       "frozen": false
     },
     {
       "path": "src/paper2/prototype/production_replay.py",
       "origin_path": "src/paper2/prototype/production_replay.py",
-      "sha256": "4598f230d6cf54721dbe6679f91af02239a53d6cd584ce5bbaec0ea334f909de",
+      "sha256": "7f4d4b892ec1fa6281ff36ae5723b13caa865b390903dd356cdb5ad2ea8d4b8e",
       "frozen": false
     },
     {
@@ -634,7 +634,7 @@
     {
       "path": "src/paper2/prototype/remote_authorization.py",
       "origin_path": "src/paper2/prototype/remote_authorization.py",
-      "sha256": "ea3b31b13c294315ceef6f72999e49189ab24a79e0ad2b15074582f37a3e6a68",
+      "sha256": "dcfb709903e1527ee157bf69e3f03c6aea567e406db45e2437225d8667f23c5d",
       "frozen": false
     },
     {
@@ -646,7 +646,7 @@
     {
       "path": "src/paper2/prototype/replay.py",
       "origin_path": "src/paper2/prototype/replay.py",
-      "sha256": "016995ebe2994413d41f06a1b665ff6dc8d500612828c0a50df8e61b78f54d83",
+      "sha256": "a919229641243c8c23f604548836b46c55fe1e45075eaf371b1dc71e150e51d6",
       "frozen": false
     },
     {
@@ -659,6 +659,30 @@
       "path": "src/paper2/prototype/replay_progress.py",
       "origin_path": "src/paper2/prototype/replay_progress.py",
       "sha256": "e6b9ac6af70d207b7fc5ae981a0f6d6e08c9b0cacf262f265dda6b1632728320",
+      "frozen": false
+    },
+    {
+      "path": "src/paper2/prototype/run7-legacy-authority.json",
+      "origin_path": "src/paper2/prototype/run7-legacy-authority.json",
+      "sha256": "9b661ee2999497674c2720a6b6355a288f9dcc7264ace077544c7e54bb3edae2",
+      "frozen": false
+    },
+    {
+      "path": "src/paper2/prototype/run7-memory-baselines.json",
+      "origin_path": "src/paper2/prototype/run7-memory-baselines.json",
+      "sha256": "98147c66ca133634e4fc8cdb0552dd4f8acff8f280f68b32d522594a7174ac70",
+      "frozen": false
+    },
+    {
+      "path": "src/paper2/prototype/run7_authority.py",
+      "origin_path": "src/paper2/prototype/run7_authority.py",
+      "sha256": "cd20d988429e74e7c1df5948007d976ce87eb79d75afccac63176a8ca47c5463",
+      "frozen": false
+    },
+    {
+      "path": "src/paper2/prototype/run7_projection.py",
+      "origin_path": "src/paper2/prototype/run7_projection.py",
+      "sha256": "728aaa41cdbb85ddf1520ff10ba195e816acc3d3b8aab0e4c96c76964b6f924c",
       "frozen": false
     },
     {
@@ -694,7 +718,7 @@
     {
       "path": "src/paper2/prototype/stage_capture.py",
       "origin_path": "src/paper2/prototype/stage_capture.py",
-      "sha256": "82eb8a6534239a7b2ba71b9fd81c9e6f83bb80515077a025f42ceb026c3713be",
+      "sha256": "b6b3a8d8f616c5d5316d92745969bd864dc6abbbbe64814a55762063fffe1fb9",
       "frozen": false
     },
     {
@@ -706,7 +730,7 @@
     {
       "path": "src/paper2/prototype/transport.py",
       "origin_path": "src/paper2/prototype/transport.py",
-      "sha256": "117b3b5260c6cdf7de0ba24c3fbbbc5ced4ccc1eecb50129802c7ead715397e4",
+      "sha256": "2ff1bcb650cf1ddbc5619b5eb13c2031fa428708a679d7c3125571ca06d9351f",
       "frozen": false
     },
     {
@@ -928,7 +952,7 @@
     {
       "path": "tests/paper2/test_phase5a_capture_residency.py",
       "origin_path": "tests/paper2/test_phase5a_capture_residency.py",
-      "sha256": "7a973e288bdf57a25be55c50677a125a7ac6c874051c3482f38ff7bd66c61287",
+      "sha256": "ccb3616782462b6eb352c42b9fb41c2c30c64acc7a1c79b895d0d0c4d9c32efc",
       "frozen": false
     },
     {
@@ -982,7 +1006,7 @@
     {
       "path": "tests/paper2/test_phase5a_deviation8_completion.py",
       "origin_path": "tests/paper2/test_phase5a_deviation8_completion.py",
-      "sha256": "6dd16e950f9c9da92c3d3ef7ac68f3b8fbb55fa6183b1820b326ad2f56cfb5e7",
+      "sha256": "5be67e2562a49b84ce51e922de4aab7112e3c19b73dd04bcbd42cf68d7b39133",
       "frozen": false
     },
     {
@@ -1030,13 +1054,13 @@
     {
       "path": "tests/paper2/test_phase5a_phasef_preparation.py",
       "origin_path": "tests/paper2/test_phase5a_phasef_preparation.py",
-      "sha256": "a579018cc86b85df3463d3660ee3c4c7eb8fcdd3e8912e1a5e64b8115b811a04",
+      "sha256": "bc0926c24b0b45996bba1f186b365c8c6076c8c3b3ab729de5f8d12afbdc49d7",
       "frozen": false
     },
     {
       "path": "tests/paper2/test_phase5a_preparation.py",
       "origin_path": "tests/paper2/test_phase5a_preparation.py",
-      "sha256": "1bf3e628e41b9efb6105c625ba229e2736f46bd96970a25bcba03dc7e8adffe1",
+      "sha256": "adde52e6def32786ec76e9cfe8a7a085462381f7fe6ac4f250dff96b76eb7a62",
       "frozen": false
     },
     {
@@ -1060,7 +1084,7 @@
     {
       "path": "tests/paper2/test_phase5a_rehearsal_v2.py",
       "origin_path": "tests/paper2/test_phase5a_rehearsal_v2.py",
-      "sha256": "2fc0dde035a82ac2d167f0a3772a074d7e5b12ebaf0995f24d03aef5714cf7d6",
+      "sha256": "a04a7ace7e965f6a59309495f4a8ca9f53edbf833541f2fbe9412cf429359e70",
       "frozen": false
     },
     {
@@ -1082,6 +1106,12 @@
       "frozen": false
     },
     {
+      "path": "tests/paper2/test_phase5a_run7_legacy.py",
+      "origin_path": "tests/paper2/test_phase5a_run7_legacy.py",
+      "sha256": "0b0ceb341de833fed5b7ae0df8cb43d40bc99cbc04508481b6362cf18761cc62",
+      "frozen": false
+    },
+    {
       "path": "tests/paper2/test_phase5a_split.py",
       "origin_path": "tests/paper2/test_phase5a_split.py",
       "sha256": "58b06faaba428aa3b0d15cc7aaa023c2e5d96c3125fdd22e5dbbcea25a3b301f",
@@ -1097,8 +1127,10 @@
     "artifacts",
     "__pycache__"
   ],
-  "no_results_or_calibration_data": true,
-  "preparation_only": true,
-  "validation_blocked": true,
-  "validation_gate": "Run #7 blocked: replay timeouts not finalised; dry-run and timing receipts required"
+  "no_results_or_calibration_data": false,
+  "no_raw_results_or_calibration_data": true,
+  "preparation_only": false,
+  "validation_blocked": false,
+  "validation_gate": "author-approved legacy activation 2026-12-26",
+  "selected_model": "legacy"
 }

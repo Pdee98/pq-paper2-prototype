@@ -15,20 +15,19 @@ from src.paper2.prototype.validation_caps import BLOCK_MESSAGE,presigning
 
 
 class Preparation(unittest.TestCase):
-    def test_validation_first_step_unconditionally_blocks_before_any_work(self):
+    def test_authorised_validation_starts_watchdog_and_requires_legacy_authority(self):
         text=(ROOT/'src/paper2/prototype/paper2-g3.yml').read_text()
-        first=text.split('    steps:\n',1)[1].split('\n      - ',1)[0]
-        self.assertNotIn('if:',first)
-        script=first.split('        run: |\n',1)[1]
-        script='\n'.join(line[10:] for line in script.splitlines())
-        self.assertEqual(script.splitlines(),['echo "'+BLOCK_MESSAGE+'"','exit 1'])
-        git_bash=Path('C:/Program Files/Git/cmd/git.exe').parents[1]/'bin/bash.exe'
-        bash=str(git_bash) if os.name=='nt' and git_bash.is_file() else shutil.which('bash')
-        self.assertIsNotNone(bash)
-        result=subprocess.run([bash,'-c',script],capture_output=True,text=True,timeout=10)
-        self.assertEqual(result.returncode,1)
-        self.assertIn(BLOCK_MESSAGE,result.stdout)
-        self.assertLess(text.index(BLOCK_MESSAGE),text.index('actions/checkout@'))
+        from src.paper2.prototype import production,run7_authority,bundle_self_test
+        self.assertNotIn(BLOCK_MESSAGE,text)
+        self.assertEqual(text.split('    steps:\n',1)[1].lstrip().splitlines()[0],'- name: Set runner-temp paths')
+        self.assertLess(text.index('LIMIT = 280*60'),text.index('actions/checkout@'))
+        self.assertIn("PAPER2_CAPTURE_TIMERS: '1'",text)
+        self.assertTrue(production.PRODUCTION_ENABLED)
+        self.assertEqual(run7_authority.selection()['model'],'legacy')
+        self.assertEqual(bundle_self_test.runner_command(ROOT/'src/paper2/prototype/paper2-g3.yml'),
+                         bundle_self_test.runner_command(ROOT/'src/paper2/prototype/paper2-g3-rehearsal-v2.yml'))
+        # The obsolete all-backend runner remains blocked; activation is only
+        # the author-approved split production route.
         with tempfile.TemporaryDirectory() as td,patch('src.paper2.prototype.cycle_runner.calibrate_backend',side_effect=AssertionError('calibration reached')):
             destination=Path(td)/'must-not-exist'
             with self.assertRaisesRegex(RuntimeError,'Run #7 blocked'):runner.execute(destination)

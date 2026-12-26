@@ -79,9 +79,10 @@ class Completion(unittest.TestCase):
         with patch.object(t.shutil,'disk_usage',return_value=shutil._ntuple_diskusage(500,350,150)):
             self.assertEqual(t.disk_guard('.',100)['threshold_bytes'],150)
 
-    def test_gate_cannot_start_validation_and_rehearsal_has_own_seeds(self):
-        with patch.object(p,'calibrate_backend',side_effect=AssertionError('must not calibrate')):
-            with self.assertRaisesRegex(RuntimeError,'Run #7 blocked'):p.prepare(Path('unused'),'7X')
+    def test_validation_requires_author_selection_and_rehearsal_has_own_seeds(self):
+        from src.paper2.prototype import run7_authority
+        with tempfile.TemporaryDirectory() as td,patch.object(run7_authority,'write_selection',side_effect=ValueError('unapproved production model selection')),patch.object(p,'calibrate_backend',side_effect=AssertionError('must not calibrate')):
+            with self.assertRaisesRegex(ValueError,'unapproved production model selection'):p.prepare(Path(td),'7X')
         c=dict(backend='xmss',k=2,policy='fifo',rho_cold=.85,rate=10,period=12.8)
         old=p.group_parameters(c,0)
         self.assertEqual(p.parameters(c,0,'validation'),old)

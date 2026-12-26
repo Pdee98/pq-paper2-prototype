@@ -1,7 +1,6 @@
-"""Split validation mechanics, rehearsed behind an unconditional production gate.
+"""Split validation mechanics; author-selected legacy model for run #7.
 
 Calibration, measurements and samples always originate on this job's host.
-Only the explicitly DIAGNOSTIC rehearsal is executable in this bundle.
 """
 import argparse
 import json
@@ -21,7 +20,7 @@ from .work_budget import require as require_budget
 
 REHEARSAL = 'paper2-g3-rehearsal-v1'
 REHEARSAL_V2 = 'paper2-g3-rehearsal-v2'
-PRODUCTION_ENABLED = False
+PRODUCTION_ENABLED = True
 PARTS = {'7X': 'xmss', '7M': 'ml_dsa_44'}
 
 
@@ -70,8 +69,8 @@ def plan(refs, part, purpose='validation', selected=None):
     rows, groups = [], {}
     for i,c in cells.items():
         if c['dispatcher_utilisation'] > .5:
-            if c.get('role') == 'secondary' or selected and i in selected:
-                raise RuntimeError('required secondary/follow-up cell fails dispatcher guard')
+            if selected and i in selected:
+                raise RuntimeError('required follow-up cell fails dispatcher guard')
             continue
         if selected is not None and i not in selected: continue
         reps = [3] if selected is not None else [0] if purpose in (REHEARSAL,REHEARSAL_V2) or c.get('role') == 'secondary' else range(3)
@@ -90,9 +89,13 @@ def plan(refs, part, purpose='validation', selected=None):
     return cells,rows,groups
 
 
-def projection(rows,groups,backends):
+def projection(rows,groups,backends,validation=False):
     from .transport_budget import project
     signing = {b:validation_caps.presigning(b,sum(g['messages'] for g in groups.values() if g['cell']['backend']==b)) for b in backends}
+    if validation:
+        for b,value in signing.items():
+            value['computed_measured_x2_cap_seconds']=value['cap_seconds']
+            value['cap_seconds']={'xmss':5600,'ml_dsa_44':1300}[b]
     caps = [validation_caps.for_transactions(r['transactions']) for r in rows]
     io = project(rows,groups,backends)
     cal_expected = {'xmss':573.606470739*1.1,'ml_dsa_44':931.585159858*1.1}
@@ -107,6 +110,8 @@ def projection(rows,groups,backends):
 
 def prepare(root,part,attempt=1,purpose='validation',mode='initial',previous=None,aggregate=None,selected=None):
     root = Path(root).resolve()
+    if purpose not in ('validation',REHEARSAL,REHEARSAL_V2):raise ValueError('unknown production purpose')
+    if root==runner.ROOT or runner.ROOT in root.parents: raise ValueError('output must be outside checkout')
     if purpose not in (REHEARSAL,REHEARSAL_V2) and not PRODUCTION_ENABLED: raise RuntimeError(validation_caps.BLOCK_MESSAGE)
     if purpose in (REHEARSAL,REHEARSAL_V2):
         allowed=(1,2) if purpose==REHEARSAL_V2 else (1,)
@@ -114,7 +119,10 @@ def prepare(root,part,attempt=1,purpose='validation',mode='initial',previous=Non
         backends=['xmss','ml_dsa_44']
     else:
         authorize(part,attempt,mode,previous,aggregate,selected);backends=[PARTS[part]]
-    if root==runner.ROOT or runner.ROOT in root.parents: raise ValueError('output must be outside checkout')
+        from .run7_authority import write_selection,write_ledger
+        write_selection(root);write_ledger(root)
+        os.environ['PAPER2_CAPTURE_TIMERS']='1'
+        os.environ['PAPER2_CAPTURE_NAMESPACE']='paper2-g3-v1'
     if runner.platform.machine().lower() not in ('arm64','aarch64') or len(os.sched_getaffinity(0))<4:
         raise RuntimeError('four-vCPU ARM runner required')
     if not (root/'conformance.json').is_file(): raise ValueError('native conformance receipt required')
@@ -160,7 +168,11 @@ def prepare(root,part,attempt=1,purpose='validation',mode='initial',previous=Non
         other=next(b for b in PARTS.values() if b not in filled)
         filled[other]=next(iter(refs.values()))
     cells,rows,groups=plan(filled,part,purpose,selected)
-    proj=projection(rows,groups,backends);replay.save(root/'projection.json',proj)
+    proj=projection(rows,groups,backends,validation=purpose=='validation');replay.save(root/'projection.json',proj)
+    if purpose=='validation':
+        from .run7_projection import qualify
+        proj=qualify(proj,rows,groups,backends)
+        replay.save(root/'projection.json',proj)
     if purpose==REHEARSAL_V2:
         from .rehearsal_v2 import qualify_projection
         proj=qualify_projection(proj,rows,groups,root)
@@ -172,6 +184,15 @@ def prepare(root,part,attempt=1,purpose='validation',mode='initial',previous=Non
                code_commit=code,source_run_id=os.environ.get('GITHUB_RUN_ID','local'),cells=cells,rows=rows,groups=groups,
                projection=proj,refs=refs,calibration_seconds=cal_times,signing_seconds={},completed=[],known_objects={},
                uploads=[],operational_status='collecting',followup_authorization=aggregate)
+    if purpose=='validation':
+        from .run7_authority import verify_selection,verify_ledger
+        state['model_selection']=verify_selection(root/'legacy-selection')
+        state['seed_ledger_sha256']=replay.sha256_file(root/'SEED_LEDGER.json')
+        verify_ledger(root)
+        secondary=cells.get(16)
+        state['secondary_eligibility']=(dict(status='INELIGIBLE' if secondary['dispatcher_utilisation']>.5 else 'ELIGIBLE',
+            planned_load=secondary['dispatcher_utilisation'],guard=.5,rate=secondary['rate'],has_g3_effect=False)
+            if secondary else None)
     save_state(root,state)
     return state
 
@@ -190,6 +211,10 @@ def run_slot(root,slot):
     row=rows[slot]
     if slot!=len(state['completed']): raise ValueError('each prior sealed packet must be acknowledged first')
     b=row['cell']['backend'];private=root.parent/'private';cp=private/(row['group']+'.json')
+    if state['purpose']=='validation':
+        from .run7_authority import verify_selection,verify_ledger
+        if verify_selection(root/'legacy-selection')!=state['model_selection']:raise ValueError('production selection mismatch')
+        verify_ledger(root)
     if not cp.exists():
         # Disk is rechecked before each group's bulk signing, not just before the first.
         transport.disk_guard(root,state['projection']['transport']['peak_runner_bytes'])
@@ -211,7 +236,19 @@ def run_slot(root,slot):
     proto=runner.fresh(runner.prototype_run,(cfg,cp,replay.sha256_file(cp)),sum(caps.values()),
           progress_path=base/'prototype/progress.jsonl',phase_timeouts=caps,partial_dir=root/'timeouts'/rid)
     packet=root.parent/'packet'/rid;ref=state['refs'][b][str(row['cell']['k'])]
-    seal=replay.create_packet(packet,cfg,cp,proto,ref['held_out_cycle_samples'],row['cell'],row['replicate'],primary=ref['primary_cycle_samples'])
+    packet_cell=row['cell']
+    if state['purpose']=='validation':
+        from .run7_authority import legacy_packet_cell
+        packet_cell=legacy_packet_cell(packet_cell)
+    seal=replay.create_packet(packet,cfg,cp,proto,ref['held_out_cycle_samples'],packet_cell,row['replicate'],primary=ref['primary_cycle_samples'])
+    if state['purpose']=='validation':
+        from .run7_authority import support_receipt
+        info=replay.read(packet/'info.json')
+        info.update(model_selection=state['model_selection'],seed_ledger_sha256=state['seed_ledger_sha256'],
+                    exact_size_support=support_receipt(packet,ref))
+        replay.save(packet/'info.json',info)
+        shutil.copytree(root/'legacy-selection',packet/'legacy-selection')
+        replay.seal(packet,'REPLAY_MANIFEST.json');seal=replay.sha256_file(packet/'REPLAY_MANIFEST.json')
     if state['purpose']==REHEARSAL_V2:
         from .empirical_replay import bind
         from .rehearsal_v2 import verify_ledger

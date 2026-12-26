@@ -18,17 +18,39 @@ BASELINES={
     ('ml_dsa_44',1,'finite-policy'):134897664,('ml_dsa_44',2,'finite-policy'):204730368,
     ('ml_dsa_44',1,'prototype'):4378636288,
 }
-PRIOR_GUARD={('ml_dsa_44',1,'cycle'),('ml_dsa_44',2,'cycle'),('ml_dsa_44',3,'finite-policy')}
+MEMORY_RECEIPT=Path(__file__).with_name('run7-memory-baselines.json')
+
+
+def measured_baseline(allocation):
+    """Authorised role-matched bounds; no mapped/file bytes are subtracted."""
+    import hashlib
+    from fractions import Fraction
+    raw=MEMORY_RECEIPT.read_bytes();doc=json.loads(raw)
+    key='/'.join(str(allocation.get(k)) for k in ('backend','k','path'))
+    item=doc['entries'].get(key)
+    if item is None:return None
+    if (not doc.get('authority') or doc.get('source_run_id')!='51918523930' or
+            not item.get('sources') or any(not s.get('source') or len(s.get('sha256',''))!=64 for s in item['sources'])):
+        raise ValueError('documented measured baseline source required')
+    parent,worker=item['dispatcher_bytes'],item['worker_bytes']
+    if 'roles' in item:
+        n=max(item['target_N'],allocation.get('admissions',item['target_N']))
+        values=[math.ceil(max(Fraction(r['scaled_term_fraction'])*n/item['target_N'],
+                             Fraction(str(r['absolute_floor_bytes'])))) for r in item['roles']]
+        parent,worker=values
+    return dict(status=item['status'],bytes=parent,dispatcher_bytes=parent,worker_bytes=worker,
+                host_bytes=parent+allocation['k']*worker,source=doc['authority'],
+                receipt_sha256=hashlib.sha256(raw).hexdigest(),evidence=item,
+                convention=doc['convention'])
 
 
 def baseline_evidence(allocation):
+    measured=measured_baseline(allocation)
+    if measured is not None:return measured
     key=(allocation.get('backend'),allocation.get('k'),allocation.get('path'))
     if key in BASELINES:
         return dict(status='observed total-RSS upper bound; no file-length subtraction',bytes=BASELINES[key],
                     source='attempt 1 retained memory receipts / diagnostic v5 retained memory receipts')
-    if key in PRIOR_GUARD:
-        return dict(status='BOUNDED BY PRIOR GUARD PASS (rehearsal v1) + window',bytes=None,
-                    source='43173399265; sealed replay 43180561127 prototype.validity.memory_guard; scoped author authority')
     if key[0] in (None,'sleep'):
         return dict(status='live pre-allocation sample; synthetic or unspecified context',bytes=None)
     return dict(status='NOT RECORDED',bytes=None)
@@ -124,6 +146,8 @@ def preflight(directory,allocation,expected_rows=None):
     baseline=max(current,historical['bytes'] or 0)
     resident=STAGE_WINDOW+TIMING_WINDOW
     budget=baseline+resident+MARGIN
+    host_baseline=max(sum(memory['rss_bytes'].values()),historical.get('host_bytes',baseline))
+    host_budget=host_baseline+resident+MARGIN
     reserve=calibration_projection()
     anchor=next((p.parent for p in directory.parents if p.name=='calibration'),directory.parent)
     present=sum(p.stat().st_size for p in anchor.rglob('*') if p.is_file())
@@ -132,7 +156,8 @@ def preflight(directory,allocation,expected_rows=None):
     failures=[]
     if historical['status']=='NOT RECORDED':failures.append('baseline NOT RECORDED')
     if budget>=12*GIB:failures.append('process memory bound')
-    if memory['available_bytes']<=budget+2*GIB:failures.append('host available memory')
+    if historical.get('worker_bytes',0)+resident+MARGIN>=12*GIB:failures.append('worker process memory bound')
+    if memory['available_bytes']<=host_budget+2*GIB:failures.append('host available memory')
     if free<disk_threshold:failures.append('disk preflight')
     written=expected_rows if expected_rows is not None else allocation['rows']//2
     result=dict(schema='paper2-capture-sizing-v1',status='INVALID' if failures else 'PASS',
@@ -141,7 +166,9 @@ def preflight(directory,allocation,expected_rows=None):
         historical_baseline=historical,measured_preallocation_rss_bytes=current,baseline_budget_bytes=baseline,
         stage_residency_window_bytes=STAGE_WINDOW,timing_residency_window_bytes=TIMING_WINDOW,
         process_budget_bytes=budget,process_margin_bytes=12*GIB-budget,
-        host_margin_bytes=memory['available_bytes']-budget-2*GIB,
+        host_baseline_bytes=host_baseline,host_budget_bytes=host_budget,
+        worker_budget_bytes=historical.get('worker_bytes',0)+resident+MARGIN,
+        host_margin_bytes=memory['available_bytes']-host_budget-2*GIB,
         host_budget_note='conservative: includes baseline again although available already excludes it',
         disk_free_bytes=free,disk_threshold_bytes=disk_threshold,failures=failures,
         calibration_projection=reserve,unused_mmap_extent_is_not_written=True)

@@ -91,7 +91,7 @@ class Recorder:
         self.job_ids={name:i for i,name in enumerate(self.jobs)};self.block_ids={name:i for i,name in enumerate(self.blocks)}
         self.metadata=dict(metadata);self.cost=cost;self.receipt=None
         if os.environ.get('PAPER2_CAPTURE_TIMERS')=='1':
-            self.metadata['capture_namespace']='paper2-g3-rehearsal-v2'
+            self.metadata['capture_namespace']=os.environ.get('PAPER2_CAPTURE_NAMESPACE','paper2-g3-rehearsal-v2')
         from array import array
         self.in_place=os.environ.get('PAPER2_CAPTURE_TIMERS')=='1';self.timing_depth=0
         self.timing_limit=4*capacity+280*60*1000

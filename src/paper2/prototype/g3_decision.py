@@ -93,6 +93,10 @@ def gather_records(index,records):
         # cannot authorise a follow-up. Fewer than three comparisons is inconclusive.
     aggregates=[]
     for i,cell in cells.items():
+        if cell.get('role')=='secondary' and cell['dispatcher_utilisation']>.5:
+            secondary.append(dict(cell_id=i,role='secondary',category='INELIGIBLE',
+                planned_load=cell['dispatcher_utilisation'],guard=.5,rate=cell['rate'],has_g3_effect=False))
+    for i,cell in cells.items():
         if cell.get('role')=='secondary' or cell['dispatcher_utilisation']>.5:continue
         rows=[r for r in table if r['cell_id']==i and r.get('role')!='secondary']
         aggregates.append(cell_decision(i,cell,rows))
