@@ -7,6 +7,45 @@ from src.paper2.prototype import capture_capacity as sizing,stage_capture as cap
 
 
 class Capacity(unittest.TestCase):
+    def test_fixture_baseline_passes_only_for_unit_identity(self):
+        import os
+        from tests.paper2._provenance import fixture_baseline
+        a=dict(rows=8192,backend='ed25519',k=1,path='occupancy')
+        with tempfile.TemporaryDirectory() as td,fixture_baseline('ed25519',1,{'occupancy'}):
+            value=sizing.preflight(Path(td)/'unit',a)
+            self.assertEqual(value['status'],'PASS')
+            self.assertEqual(value['historical_baseline']['source'],'TEST FIXTURE (not measured)')
+            replay.verify_files(Path(td)/'unit/capture-preflight','RESULT_MANIFEST.json')
+            # Each environment marker independently forbids synthetic evidence.
+            for i,env in enumerate((dict(PURPOSE='validation'),dict(PURPOSE='paper2-g3-rehearsal-v2'),
+                                   dict(PAPER2_CAPTURE_NAMESPACE='paper2-g3-v1'),dict(PART='7X'))):
+                with self.subTest(env=env),patch.dict(os.environ,env):
+                    target=Path(td)/str(i)
+                    with self.assertRaisesRegex(ValueError,'TEST FIXTURE baseline forbidden'):
+                        sizing.preflight(target,a)
+                    replay.verify_files(target/'capture-preflight','RESULT_MANIFEST.json')
+                    self.assertEqual(replay.read(target/'capture-preflight/result.json')['status'],'INVALID')
+                    self.assertFalse((target/'stages.bin').exists())
+            # A valid sealed ledger is binding even with the unit environment.
+            import hashlib
+            ledger=Path(td)/'ledger';ledger.mkdir()
+            raw=b'{"namespace":"paper2-g3-v1"}\n'
+            (ledger/'SEED_LEDGER.json').write_bytes(raw)
+            (ledger/'SEED_LEDGER.sha256').write_text(hashlib.sha256(raw).hexdigest())
+            with self.assertRaisesRegex(ValueError,'TEST FIXTURE baseline forbidden'):
+                sizing.preflight(ledger/'run',a)
+            replay.verify_files(ledger/'run/capture-preflight','RESULT_MANIFEST.json')
+
+    def test_production_ed25519_without_measured_baseline_still_rejected(self):
+        import os
+        a=dict(rows=8192,backend='ed25519',k=1,path='occupancy')
+        self.assertEqual(sizing.baseline_evidence(a)['status'],'NOT RECORDED')
+        with tempfile.TemporaryDirectory() as td,patch.dict(os.environ,dict(PURPOSE='validation',PART='7X')):
+            with self.assertRaisesRegex(ValueError,'baseline NOT RECORDED'):
+                sizing.preflight(Path(td)/'unknown',a)
+            replay.verify_files(Path(td)/'unknown/capture-preflight','RESULT_MANIFEST.json')
+            self.assertFalse((Path(td)/'unknown/stages.bin').exists())
+
     def test_catalogue_allowance_covers_observed_40_for_all_job_catalogues(self):
         # events = 2J, so 64 events/J gives 128 rows/J before idle/base:
         # 128 / 40 = 3.2. k and policy do not enter the catalogue formula.
@@ -77,10 +116,16 @@ class Capacity(unittest.TestCase):
             memory['rss_bytes']={'1':12*sizing.GIB}
             with self.assertRaisesRegex(ValueError,'process memory bound'):sizing.preflight(bad,dict(rows=200000000))
             replay.verify_files(bad/'capture-preflight','RESULT_MANIFEST.json')
+            self.assertEqual(replay.read(bad/'capture-preflight/result.json')['status'],'INVALID')
             self.assertFalse((bad/'stages.bin').exists())
             memory['rss_bytes']={'1':1000}
             memory['available_bytes']=1
             with self.assertRaisesRegex(ValueError,'host available'):sizing.preflight(Path(td)/'host',dict(rows=1))
+            replay.verify_files(Path(td)/'host/capture-preflight','RESULT_MANIFEST.json')
+            host=replay.read(Path(td)/'host/capture-preflight/result.json')
+            self.assertEqual(host['status'],'INVALID')
+            self.assertEqual(host['failures'],['host available memory'])
+            self.assertFalse((Path(td)/'host/stages.bin').exists())
         with tempfile.TemporaryDirectory() as td,patch.object(gc_control,'memory_snapshot',return_value=dict(memory,available_bytes=64*sizing.GIB)),patch.object(sizing.shutil,'disk_usage',return_value=type('Disk',(),{'free':1})()):
             with self.assertRaisesRegex(ValueError,'disk preflight'):sizing.preflight(Path(td)/'disk',dict(rows=1))
 

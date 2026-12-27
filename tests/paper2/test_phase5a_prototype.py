@@ -25,8 +25,13 @@ class Prototype(unittest.TestCase):
             service=dict(mode="constant",seconds=dict(admission=0,block_tx=0,block_sig=0)))
         data=corpus.build(c,backend)
         path=corpus.write(data,Path(root)/"corpus.json")
-        events,manifest=run(dict(data["workload"],output_dir=str(Path(root)/"out")),path,
-                            sleep_seconds=.003 if backend=="sleep" else 0)
+        from contextlib import nullcontext
+        from tests.paper2._provenance import fixture_baseline
+        # Real Ed25519 verification stays; its small unit baseline is not measured.
+        baseline=fixture_baseline(backend,k,{'prototype'}) if backend=='ed25519' else nullcontext()
+        with baseline:
+            events,manifest=run(dict(data["workload"],output_dir=str(Path(root)/"out")),path,
+                                sleep_seconds=.003 if backend=="sleep" else 0)
         return data,events,manifest
 
     def test_real_ed25519_logs_and_cache_hits(self):

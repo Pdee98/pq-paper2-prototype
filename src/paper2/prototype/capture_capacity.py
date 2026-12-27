@@ -135,6 +135,21 @@ def pilot(corpus_path):
     return value
 
 
+def fixture_identity_forbidden(directory):
+    """A fixture dependency cannot authorise a workflow or ledger-bound run."""
+    import os
+    purpose=os.environ.get('PURPOSE','').lower()
+    namespace=os.environ.get('PAPER2_CAPTURE_NAMESPACE','').lower()
+    if (purpose=='validation' or purpose.startswith('paper2-g3') or
+            namespace.startswith('paper2-g3') or os.environ.get('PART') in ('7X','7M')):
+        return True
+    directory=Path(directory).resolve()
+    candidates=[directory,*directory.parents]
+    if os.environ.get('G3_ROOT'):candidates.append(Path(os.environ['G3_ROOT']).resolve())
+    return any((p/name).exists() for p in candidates
+               for name in ('SEED_LEDGER.json','control/SEED_LEDGER.json'))
+
+
 def preflight(directory,allocation,expected_rows=None):
     """Seal PASS/INVALID before allocating; resident memory guards remain active."""
     from . import replay,gc_control
@@ -154,6 +169,9 @@ def preflight(directory,allocation,expected_rows=None):
     disk_threshold=math.ceil(1.5*(extent['total_bytes']+max(0,reserve['raw_bytes']-present)))
     free=shutil.disk_usage(directory).free
     failures=[]
+    if (historical.get('source','').upper().startswith('TEST FIXTURE') and
+            fixture_identity_forbidden(directory)):
+        failures.append('TEST FIXTURE baseline forbidden for workflow or ledger identity')
     if historical['status']=='NOT RECORDED':failures.append('baseline NOT RECORDED')
     if budget>=12*GIB:failures.append('process memory bound')
     if historical.get('worker_bytes',0)+resident+MARGIN>=12*GIB:failures.append('worker process memory bound')

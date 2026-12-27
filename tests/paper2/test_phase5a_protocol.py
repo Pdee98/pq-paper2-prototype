@@ -258,7 +258,10 @@ class Protocol(unittest.TestCase):
             root=Path(root)
             data=corpus.build(generate_workload(parameters(2560,0,.05,horizon=.1)))
             path=corpus.write(data,root/"corpus.json")
-            result=calibrate_once(path,1,root/"calibration",0,warmup=.01,measurement=.8)
+            from tests.paper2._provenance import fixture_baseline
+            # Authorised synthetic evidence, never a measured production baseline.
+            with fixture_baseline('ed25519',1,{'occupancy','finite-policy'}):
+                result=calibrate_once(path,1,root/"calibration",0,warmup=.01,measurement=.8)
             for directory in (root/'calibration',root/'calibration/worker-0'):
                 transitions=json.loads((directory/'gc_state.json').read_text())['transitions']
                 entry=next(r for r in transitions if r['phase']=='loop_entry')

@@ -1,4 +1,5 @@
 """Author amendment: explicit drain/load INVALID; one-second dips diagnostic only."""
+from tests.paper2._provenance import setUpModule,tearDownModule
 from pathlib import Path
 import tempfile
 import unittest

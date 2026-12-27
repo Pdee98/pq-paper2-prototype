@@ -15,6 +15,29 @@ from src.paper2.prototype.validation_caps import BLOCK_MESSAGE,presigning
 
 
 class Preparation(unittest.TestCase):
+    def test_bundle_gate_uses_both_workflow_commands_and_self_test_environments(self):
+        from src.paper2.prototype import bundle_self_test as gate
+        self.assertEqual(gate.WORKFLOWS,('paper2-g3.yml','paper2-g3-rehearsal-v2.yml'))
+        with tempfile.TemporaryDirectory() as td:
+            environments={name:gate.runner_environment(ROOT/'src/paper2/prototype'/name,Path(td),'a'*40)
+                          for name in gate.WORKFLOWS}
+            production=environments['paper2-g3.yml'];rehearsal=environments['paper2-g3-rehearsal-v2.yml']
+            self.assertEqual(production['PAPER2_CAPTURE_TIMERS'],'1')
+            self.assertEqual(production['PAPER2_CAPTURE_NAMESPACE'],'paper2-g3-v1')
+            self.assertNotIn('PAPER2_CAPTURE_TIMERS',rehearsal)
+            self.assertNotIn('PAPER2_CAPTURE_NAMESPACE',rehearsal)
+            self.assertEqual(production['PURPOSE'],'validation')
+            self.assertEqual(rehearsal['PURPOSE'],'paper2-g3-rehearsal-v2')
+            for name,value in environments.items():
+                self.assertEqual(gate.runner_command(ROOT/'src/paper2/prototype'/name),
+                    "python -m unittest discover -s tests/paper2 -p 'test_phase5a*.py' -v -f")
+                self.assertEqual(value['GITHUB_SHA'],'a'*40)
+                self.assertEqual(value['PYTHONPYCACHEPREFIX'],str(Path(td))+'/paper2-pycache')
+                self.assertEqual(value['G3_ROOT'],str(Path(td))+'/paper2-production')
+                self.assertEqual(value['ATTEMPT'],'1');self.assertEqual(value['PART'],'7X')
+                self.assertEqual(value['PYTHONDONTWRITEBYTECODE'],'1')
+                self.assertNotIn('${{',json.dumps(value))
+
     def test_authorised_validation_starts_watchdog_and_requires_legacy_authority(self):
         text=(ROOT/'src/paper2/prototype/paper2-g3.yml').read_text()
         from src.paper2.prototype import production,run7_authority,bundle_self_test

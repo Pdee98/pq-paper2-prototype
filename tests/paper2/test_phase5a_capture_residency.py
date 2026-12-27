@@ -3,7 +3,7 @@ from tests.paper2._provenance import setUpModule,tearDownModule
 import json,os,struct,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
-from src.paper2.prototype import stage_capture as s,capture_residency as r,capture_capacity as c,gc_control as g
+from src.paper2.prototype import stage_capture as s,capture_residency as r,capture_capacity as c,gc_control as g,replay
 
 
 class Residency(unittest.TestCase):
@@ -84,6 +84,9 @@ class Residency(unittest.TestCase):
             # A low expected write count never excuses excessive RSS baseline.
             memory['rss_bytes']={'1':12*c.GIB-512*1024**2+1}
             with self.assertRaisesRegex(ValueError,'process memory bound'):c.preflight(Path(td)/'fail',dict(rows=61276211),expected_rows=1)
+            replay.verify_files(Path(td)/'fail/capture-preflight','RESULT_MANIFEST.json')
+            self.assertEqual(replay.read(Path(td)/'fail/capture-preflight/result.json')['status'],'INVALID')
+            self.assertFalse((Path(td)/'fail/stages.bin').exists())
 
     def test_scoped_prior_guard_evidence_and_unknown_path_refused(self):
         for k,path in ((1,'cycle'),(2,'cycle'),(3,'finite-policy')):

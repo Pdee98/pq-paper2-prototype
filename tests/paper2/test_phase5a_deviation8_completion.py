@@ -1,4 +1,5 @@
 """Transport byte identity, constrained orchestration and retained gate."""
+from tests.paper2._provenance import setUpModule,tearDownModule
 import copy
 import hashlib
 import json
@@ -183,7 +184,8 @@ class Completion(unittest.TestCase):
             self.assertEqual(result['measurement_dispatcher_busy_fraction'],.5/60)
 
     def test_real_controller_seals_uploads_acknowledges_and_releases_one_group(self):
-        from src.paper2.prototype import corpus
+        from src.paper2.prototype import corpus,capture_capacity
+        from types import SimpleNamespace
         from tests.paper2._support import config
         from tests.paper2.test_phase5a_deviation5 import Clock
         import csv,time
@@ -210,7 +212,10 @@ class Completion(unittest.TestCase):
             replay.save(control/'watchdog.json',dict(monotonic_ns=time.monotonic_ns()))
             clock=Clock(duration=1000000)
             def memory(pids=()):return dict(parent_pid=os.getpid(),rss_bytes={str(os.getpid()):100*1024**2},available_bytes=8*1024**3,total_bytes=16*1024**3)
-            with clock.patches(),patch('src.paper2.prototype.gc_control.memory_snapshot',side_effect=memory),patch.object(p.runner,'fresh',side_effect=lambda fn,args,*a,**kw:fn(*args)):
+            # Synthetic transport fixture: production's capture preflight is
+            # active, so sufficient disk joins the existing memory injection.
+            disk=SimpleNamespace(disk_usage=lambda directory:SimpleNamespace(free=1024**4))
+            with clock.patches(),patch('src.paper2.prototype.gc_control.memory_snapshot',side_effect=memory),patch.object(capture_capacity,'shutil',disk),patch.object(p.runner,'fresh',side_effect=lambda fn,args,*a,**kw:fn(*args)):
                 self.assertTrue(p.run_slot(control,0))
             pending=p.load(control)['pending'];shutil.copytree(pending['upload'],root/'verified/0')
             self.assertTrue(p.acknowledge(control,root/'verified/0',dict(id='123',digest='a'*64))['verified'])

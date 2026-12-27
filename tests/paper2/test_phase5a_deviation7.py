@@ -4,12 +4,16 @@ import csv
 import gc
 import hashlib
 import json
+import os
 from pathlib import Path
+from types import SimpleNamespace
 import tempfile
 import unittest
 from unittest.mock import patch
 
 from src.paper2.prototype import gc_control as g, calibration_split, corpus, runtime, cycle_calibration
+# Retain the real parser before the module's functional memory stub starts.
+_memory_snapshot = g.memory_snapshot
 from src.paper2.prototype import cycle_diagnostic_v4 as v4
 from src.paper2.prototype import replay
 from src.paper2.prototype.pause_attribution import PauseRecorder
@@ -82,10 +86,68 @@ class Deviation7(unittest.TestCase):
             rows=[json.loads(line) for line in (root/'ok/progress.jsonl').read_text().splitlines()]
             self.assertTrue(any(r['phase']=='memory' and 'rss_bytes' in r for r in rows))
             clock=Clock()
-            with clock.patches(),patch.object(g,'memory_snapshot',return_value=dict(rss_bytes={'1':1},available_bytes=0,total_bytes=32*g.GIB)):
+            low=dict(parent_pid=1,rss_bytes={'1':1},available_bytes=0,total_bytes=32*g.GIB)
+            high=dict(low,available_bytes=32*g.GIB)
+            # Production enables sizing before runtime sampling. Test both
+            # fail-closed layers, without changing either memory threshold.
+            with clock.patches(),patch.dict(os.environ,{'PAPER2_CAPTURE_TIMERS':'1'}),patch.object(g,'memory_snapshot',return_value=low):
+                with self.assertRaisesRegex(ValueError,'INVALID: capture sizing preflight: host available memory'):
+                    runtime.run(dict(doc['workload'],output_dir=str(root/'preflight-invalid')),cp)
+            target=root/'preflight-invalid/capture-preflight'
+            replay.verify_files(target,'RESULT_MANIFEST.json')
+            receipt=json.loads((target/'result.json').read_text())
+            self.assertEqual(receipt['status'],'INVALID')
+            self.assertEqual(receipt['failures'],['host available memory'])
+            for name in ('progress.jsonl','gc_state.json','gc_pauses.json'):
+                self.assertTrue((root/'preflight-invalid'/name).is_file(),name)
+            clock=Clock();calls=[]
+            def sampled(*args):
+                calls.append(args)
+                return high if len(calls)==1 else low
+            with clock.patches(),patch.dict(os.environ,{'PAPER2_CAPTURE_TIMERS':'1'}),patch.object(g,'memory_snapshot',side_effect=sampled):
                 with self.assertRaises(g.MemoryStop):runtime.run(dict(doc['workload'],output_dir=str(root/'invalid')),cp)
+            replay.verify_files(root/'invalid/capture-preflight','RESULT_MANIFEST.json')
+            self.assertEqual(json.loads((root/'invalid/capture-preflight/result.json').read_text())['status'],'PASS')
             for name in ('progress.jsonl','gc_state.json','gc_pauses.json','memory-stop.json'):
                 self.assertTrue((root/'invalid'/name).is_file(),name)
+            self.assertEqual(json.loads((root/'invalid/memory-stop.json').read_text())['status'],'INVALID')
+
+    def test_linux_memory_sources_with_injected_proc_values(self):
+        files={'/proc/meminfo':'MemTotal: 16328000 kB\nMemAvailable: 15000000 kB\n',
+               '/proc/101/statm':'200 123 0 0 0 0 0\n',
+               '/proc/202/statm':'400 246 0 0 0 0 0\n'}
+        def path(name):return SimpleNamespace(read_text=lambda:files[name])
+        linux=SimpleNamespace(name='posix',getpid=lambda:101,sysconf=lambda key:4096)
+        # Replacing this module's OS view leaves pathlib's host implementation
+        # intact, so Windows gates execute the actual Linux parsing branch.
+        with patch.object(g,'os',linux),patch.object(g,'Path',side_effect=path):
+            snapshot=_memory_snapshot([202,101])
+        self.assertEqual(snapshot,dict(parent_pid=101,rss_bytes={'101':503808,'202':1007616},
+            available_bytes=15360000000,total_bytes=16719872000))
+
+    def test_measured_windows_sample_dispatcher_and_every_worker(self):
+        for k in (1,2):
+            with self.subTest(k=k),tempfile.TemporaryDirectory() as td:
+                root=Path(td);doc=corpus.build(previous.Deviation5().fixture(dict(name='fifo'),k),'sleep')
+                cp=corpus.write(doc,root/'corpus.json');clock=Clock();factory=clock.workers
+                worker_ids=list(range(9001,9001+k));seen=[]
+                def workers(*args):
+                    value=factory(*args);value.processes=[SimpleNamespace(pid=p) for p in worker_ids]
+                    return value
+                clock.workers=workers
+                def memory(pids=()):
+                    seen.append(list(pids))
+                    return dict(parent_pid=os.getpid(),rss_bytes={str(p):100 for p in [os.getpid(),*pids]},
+                        available_bytes=32*g.GIB,total_bytes=32*g.GIB)
+                with clock.patches(),patch.object(g,'memory_snapshot',side_effect=memory):
+                    runtime.run(dict(doc['workload'],output_dir=str(root/'run')),cp)
+                rows=[json.loads(line) for line in (root/'run/progress.jsonl').read_text().splitlines()]
+                receipt=next(row for row in rows if row['phase']=='memory_window')
+                self.assertEqual(set(receipt['peak_rss_bytes']),{str(p) for p in [os.getpid(),*worker_ids]})
+                self.assertEqual(receipt['minimum_available_bytes'],32*g.GIB)
+                self.assertTrue(all(worker_ids==pids for pids in seen if pids))
+                for phase in ('memory_start','memory_end'):
+                    self.assertTrue(any(row['phase']==phase for row in rows))
 
     def test_calibration_gc_disabled_and_diagnostic_span_evidence(self):
         with tempfile.TemporaryDirectory() as td:

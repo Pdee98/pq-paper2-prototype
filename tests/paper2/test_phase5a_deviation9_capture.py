@@ -1,9 +1,9 @@
 """Phase D observation, failure preservation and independent partition checks."""
 from tests.paper2._provenance import setUpModule,tearDownModule
-import csv,json,tempfile,unittest
+import csv,json,os,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
-from src.paper2.prototype import stage_capture as c,corpus,runtime,cycle_calibration
+from src.paper2.prototype import stage_capture as c,corpus,runtime,cycle_calibration,replay
 from src.paper2.model.engine import run_model
 from src.paper2.verify.invariants import check
 from tests.paper2.test_phase5a_deviation5 import Clock,Deviation5
@@ -82,10 +82,20 @@ class Capture(unittest.TestCase):
         from src.paper2.prototype import gc_control as g
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);doc=corpus.build(Deviation5().fixture(dict(name='fifo')),'sleep');cp=corpus.write(doc,root/'corpus.json')
-            with Clock().patches(),patch.object(g,'memory_snapshot',return_value=dict(rss_bytes={'1':1},available_bytes=0,total_bytes=32*g.GIB)):
+            low=dict(rss_bytes={'1':1},available_bytes=0,total_bytes=32*g.GIB)
+            calls=[]
+            def memory(*args):
+                calls.append(args)
+                # The runtime-preservation case must get past the real sizing
+                # layer before the live guard sees insufficient memory.
+                return dict(low,available_bytes=32*g.GIB) if len(calls)==1 else low
+            with Clock().patches(),patch.dict(os.environ,{'PAPER2_CAPTURE_TIMERS':'1'}),patch.object(g,'memory_snapshot',side_effect=memory):
                 with self.assertRaises(g.MemoryStop):runtime.run(dict(doc['workload'],output_dir=str(root/'run')),cp)
+            replay.verify_files(root/'run/capture-preflight','RESULT_MANIFEST.json')
+            self.assertEqual(json.loads((root/'run/capture-preflight/result.json').read_text())['status'],'PASS')
             spec=json.loads((root/'run/stages.json').read_text());self.assertIn('INVALID',spec['status'])
             for name in ('gc_state.json','progress.jsonl','partial-state.json','stages.bin'):self.assertTrue((root/'run'/name).is_file())
+            self.assertEqual(json.loads((root/'run/memory-stop.json').read_text())['status'],'INVALID')
 
     def test_cycle_capture_same_schema_with_own_job_links_and_atomic_report(self):
         class FineClock(Clock):
